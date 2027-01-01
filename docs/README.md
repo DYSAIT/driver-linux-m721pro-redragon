@@ -44,3 +44,37 @@ cargo tauri dev
 - Todas em `hid-generic`; nenhum driver específico de kernel necessário.
 - Protocolo vendor: feature reports ID 2 (16 B), 3 (64 B), 4 (256 B) na IF2.
   Referência primária do protocolo: [sekhnat/redragon-mouse-linux](https://github.com/sekhnat/redragon-mouse-linux).
+
+## Versionamento e releases (SemVer)
+
+Versão segue [Semantic Versioning 2.0.0](https://semver.org/): `MAJOR.MINOR.PATCH`,
+tag git anotada no formato **`vMAJOR.MINOR.PATCH`** (ex.: `v0.1.0`).
+
+- **MAJOR**: quebra de compatibilidade (protocolo/frames, formato de
+  `~/.config/m721pro/profiles/*.json`, layout dos comandos Tauri ou CLI `probe`).
+- **MINOR**: recurso novo compatível (nova aba, novo efeito/registro já validado,
+  novo comando em `probe`).
+- **PATCH**: correção sem mudança de comportamento externo (bug de UI, ajuste de
+  docs, correção de escrita/leitura).
+- **Pré-release**: sufixo `-rc.N` / `-beta.N` (`v0.2.0-rc.1`).
+- Enquanto `MAJOR == 0`, a API ainda é instável; mudanças incompatíveis sobem
+  `MINOR`.
+- A versão em `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json` deve ser
+  idêntica à tag (sem o prefixo `v`).
+
+Fluxo de release (push é sempre manual):
+
+```bash
+# atualiza versão, commita e cria tag anotada
+scripts/release.sh patch    # ou major / minor / X.Y.Z
+# publicar (manual)
+git push origin master develop --follow-tags
+```
+
+O script exige working tree limpo, recusa tag existente, atualiza
+`Cargo.toml` e `tauri.conf.json` juntos, sincroniza `develop` com `master`
+(merge) para evitar divergência e não faz push. Para novas features, faça
+merge de `develop` em `master` antes da release.
+
+Tag atual: `v0.1.0`. Publicar release no GitHub é opcional:
+`gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes`.

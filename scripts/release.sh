@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Comando de release SemVer: scripts/release.sh <major|minor|patch|X.Y.Z>
+# Atualiza Cargo.toml + tauri.conf.json, commita e cria tag anotada vX.Y.Z.
+# Push é sempre manual.
+set -euo pipefail
+
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+
+bump="${1:-}"
+case "$bump" in
+  major|minor|patch) ;;
+  v[0-9]*.[0-9]*.[0-9]*|[0-9]*.[0-9]*.[0-9]*) ;;
+  *) echo "uso: $0 <major|minor|patch|X.Y.Z>" >&2; exit 2 ;;
+esac
+
+if [ "$(git branch --show-current)" != "master" ]; then
+  echo "rode a release a partir da branch master" >&2
+  exit 1
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "working tree sujo; commite ou stashe antes da release" >&2
+  exit 1
+fi
+
+cur=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+IFS=. read -r maj min pat <<<"$cur"
+
+case "$bump" in
+  major) next="$((maj + 1)).0.0" ;;
+  minor) next="${maj}.$((min + 1)).0" ;;
+  patch) next="${maj}.${min}.$((pat + 1))" ;;
+  *) next="${bump#v}" ;;
+esac
+
+if ! [[ "$next" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "versão inválida: $next" >&2
+  exit 2
+fi
+
+if git rev-parse -q --verify "refs/tags/v$next" >/dev/null; then
+  echo "tag v$next já existe" >&2
+  exit 1
+fi
+
+sed -i "0,/^version = \".*\"/s//version = \"$next\"/" src-tauri/Cargo.toml
+sed -i "s/\"version\": \"$cur\"/\"version\": \"$next\"/" src-tauri/tauri.conf.json
+
+git add src-tauri/Cargo.toml src-tauri/tauri.conf.json
+git commit -m "chore(release): v$next"
+git tag -a "v$next" -m "release v$next"
+
+# mantém develop sincronizado com master para evitar conflitos
+if git show-ref -q --verify refs/heads/develop; then
+  git checkout -q develop
+  git merge --no-edit master
+  git checkout -q master
+else
+  git branch develop master
+fi
+
+echo "v$next criada e develop sincronizada. Push manual: git push origin master develop --follow-tags"
