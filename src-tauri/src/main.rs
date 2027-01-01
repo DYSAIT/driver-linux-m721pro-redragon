@@ -5,7 +5,7 @@ mod dpi_table;
 mod protocol;
 
 use device::HidrawDev;
-use protocol::{ControlInfo, DeviceState, ProfileSettings};
+use protocol::{ActiveState, ControlInfo, DeviceState, Led, LedMode, ProfileSettings};
 
 /// Roda I/O bloqueante (hidraw/sysfs com sleeps) fora da thread da UI.
 async fn blocking<T, F>(f: F) -> Result<T, String>
@@ -31,6 +31,11 @@ fn control_info() -> ControlInfo {
 #[tauri::command]
 async fn read_state() -> Result<DeviceState, String> {
     blocking(protocol::read_state).await?
+}
+
+#[tauri::command]
+async fn read_active() -> Result<ActiveState, String> {
+    blocking(protocol::read_active).await?
 }
 
 #[tauri::command]
@@ -66,17 +71,55 @@ async fn load_profile(name: String) -> Result<ProfileSettings, String> {
     blocking(move || protocol::load_profile(&name)).await?
 }
 
+#[tauri::command]
+async fn apply_stage_color() -> Result<DeviceState, String> {
+    blocking(protocol::apply_stage_color).await?
+}
+
+#[tauri::command]
+async fn set_stage_color(stage: u8, color: [u8; 3]) -> Result<Vec<[u8; 3]>, String> {
+    blocking(move || protocol::save_stage_color(stage, color)).await?
+}
+
+#[tauri::command]
+async fn list_led_modes() -> Vec<LedMode> {
+    blocking(protocol::list_led_modes).await.unwrap_or_default()
+}
+
+#[tauri::command]
+async fn save_led_mode(name: String, led: Led) -> Result<Vec<LedMode>, String> {
+    blocking(move || protocol::save_led_mode(&name, &led)).await?
+}
+
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("url inválida".into());
+    }
+    std::process::Command::new("xdg-open")
+        .arg(url)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             discover,
             control_info,
             read_state,
+            read_active,
             apply_profile,
             activate_profile,
             list_profiles,
             save_profile,
-            load_profile
+            load_profile,
+            apply_stage_color,
+            set_stage_color,
+            list_led_modes,
+            save_led_mode,
+            open_url
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar tauri");

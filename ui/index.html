@@ -22,12 +22,23 @@
   .app { width: 100%; max-width: 1700px; margin: 0 auto; padding: 0 24px 60px; height: 100vh; display: flex; flex-direction: column; }
   #view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   header {
-    display: flex; align-items: center; gap: 16px; padding: 14px 4px 10px;
+    position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 4px 10px;
   }
   .logo { height: 40px; width: auto; border-radius: 8px; }
   header .model { flex: 1; text-align: center; font-weight: 800; font-size: 24px; letter-spacing: .08em; color: var(--red); text-shadow: 0 0 18px rgba(225,38,45,.35); }
   header .model small { display: block; font-size: 10px; letter-spacing: .25em; color: var(--muted); font-weight: 600; }
-  .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-width: 120px; justify-content: flex-end; }
+  .status { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .info-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: #151517; color: var(--muted); cursor: pointer; transition: .15s; }
+  .info-btn svg { width: 16px; height: 16px; display: block; }
+  .info-btn:hover { border-color: var(--red); color: var(--red); box-shadow: 0 0 10px rgba(225,38,45,.25); }
+  dialog.info-modal { max-width: 680px; width: calc(100% - 32px); max-height: 86vh; overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; }
+  dialog.info-modal::backdrop { background: rgba(0,0,0,.65); }
+  dialog.info-modal h2 { margin: 0 0 10px; font-size: 16px; color: var(--red); }
+  dialog.info-modal h3 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  dialog.info-modal ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+  dialog.info-modal a { color: var(--red); word-break: break-word; }
+  dialog.info-modal .close { float: right; font: 700 12px inherit; }
+  .modal-foot { margin-top: 14px; text-align: right; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
   .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(85,217,122,.7); }
 
@@ -158,6 +169,8 @@
   .stage .dpi-edit input { padding: 2px 6px; }
   .stage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; line-height: 1.2; }
   .stage-name { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .stage-name .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #000; margin-right: 6px; vertical-align: middle; }
+  .stage-color { width: 22px; height: 18px; padding: 1px; border-radius: 4px; border: 1px solid var(--border); background: #0b0b0d; vertical-align: middle; margin-right: 6px; cursor: pointer; }
   .dpi-edit input { width: 82px; text-align: right; padding: 4px 8px; font-weight: 700; }
   .current-btn { height: calc(var(--btn-h) - 6px); padding: 0 10px; font-size: 11.5px; min-width: 62px; letter-spacing: .05em; }
   .current-btn.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
@@ -172,6 +185,7 @@
   .effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 16px; }
   .effect { padding: 0 11px; height: var(--btn-h); justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; }
   .effect.on { border-color: var(--red); background: var(--red-dark); color: #fff; font-weight: 600; }
+  .effect .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000; flex: none; }
   .field { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
   .field .name { width: 92px; color: var(--muted); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; flex: none; }
   .field input[type=color] { width: 44px; height: 30px; padding: 2px; border-radius: 6px; border: 1px solid var(--border); background: #0b0b0d; }
@@ -223,19 +237,53 @@
 <body>
 <div class="app">
   <header>
-    <img src="logo.png" alt="Redragon" class="logo">
     <div class="model">M721-PRO<small>GAMING MOUSE</small></div>
-    <div class="status"><span id="dot" class="dot"></span><span id="status">verificando...</span></div>
+    <div class="status"><button id="infoBtn" class="info-btn" title="Sobre o hardware e referências" aria-label="Informações do hardware e referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg></button><span id="dot" class="dot"></span><span id="status">verificando...</span></div>
   </header>
   <div id="view"></div>
 </div>
+<dialog id="infoModal" class="info-modal">
+  <h2>Redragon M721-Pro "Lonewolf2"</h2>
+  <h3>Identificação USB</h3>
+  <ul>
+    <li>VID:PID <code>04d9:fc5c</code> — Holtek Semiconductor</li>
+    <li><code>bcdDevice</code> 1.22 (<code>0x0122</code>), USB 2.00 Full Speed (12 Mbps)</li>
+    <li>Bus powered + remote wakeup, 100 mA, sem serial/fabricante</li>
+    <li>String produto: <code>USB Gaming Mouse</code> (indistinguível de clones <code>04d9:fc5c</code>)</li>
+  </ul>
+  <h3>Interfaces HID (3, sem endpoint OUT)</h3>
+  <ul>
+    <li><b>IF0</b> Mouse (Boot, EP <code>0x81</code> IN, 8 B, 1 ms) → <code>hidraw0</code> / <code>event3</code>: 16 botões, X/Y int16, wheel, AC Pan</li>
+    <li><b>IF1</b> Teclado/macros (Boot, EP <code>0x82</code> IN, 8 B, 2 ms) → <code>hidraw1</code> / <code>event4</code>: 8 mods + 6KRO, sem LED</li>
+    <li><b>IF2</b> Vendor (EP <code>0x83</code> IN, 8 B, 4 ms) → <code>hidraw2</code> / <code>event5</code>, <code>event6</code>, <code>hiddev0</code>: consumer control + reports vendor 7/8</li>
+    <li>Todas em <code>hid-generic</code>, sem driver específico de kernel</li>
+  </ul>
+  <h3>Protocolo / firmware</h3>
+  <ul>
+    <li>Feature reports ID 2 (16 B), 3 (64 B), 4 (256 B) na IF2 (usage page <code>0xFFA0</code>)</li>
+    <li>Frame: <code>ID cmd addr_lo addr_hi len 0 0 0 payload</code>; sessão <code>F5 00</code>…<code>F5 01</code>, leitura <code>F2</code>, escrita <code>F3</code>, commit <code>02 F1 02 flag</code></li>
+    <li>5 perfis no mouse; DPI em 5 estágios (tabela sensor 0xD07, 238 códigos; 100–32000 DPI)</li>
+    <li>Polling: 125/250/500/1000 Hz; LED: 8 efeitos, cor RGB, velocidade e brilho 0–3</li>
+    <li>Botões/macros: remapeamento ainda não validado no firmware</li>
+  </ul>
+  <h3>Referências</h3>
+  <ul>
+    <li><a href="https://github.com/sekhnat/redragon-mouse-linux" target="_blank" rel="noopener">sekhnat/redragon-mouse-linux</a> — referência primária do protocolo vendor (Holtek 04d9:fc5c)</li>
+    <li><a href="https://www.usb.org/hid" target="_blank" rel="noopener">USB HID specification</a> — especificação HID</li>
+    <li><a href="https://docs.kernel.org/hid/hidraw.html" target="_blank" rel="noopener">Linux hidraw documentation</a></li>
+    <li><a href="https://docs.kernel.org/hid/hidintro.html" target="_blank" rel="noopener">Linux HID subsystem</a></li>
+    <li><a href="https://v2.tauri.app/" target="_blank" rel="noopener">Tauri 2 documentation</a></li>
+    <li>Documentação local: <code>docs/01-hardware-usb.md</code>, <code>02-hid-report-descriptors.md</code>, <code>03-linux-input-hidraw.md</code>, <code>04-protocolo-vendor.md</code>, <code>06-probing-ao-vivo.md</code></li>
+  </ul>
+  <div class="modal-foot"><button class="close" id="infoClose">Fechar</button></div>
+</dialog>
 
 <script>
 const invoke = window.__TAURI__.core.invoke;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let info = null, devices = [], state = null, editProfile = 0, draft = null, saved = [], msg = null, busy = false, tab = "dpi";
+let info = null, devices = [], state = null, editProfile = 0, draft = null, saved = [], ledModes = [], activeLedMode = null, msg = null, busy = false, tab = "dpi", polling = false, lastDiscover = 0;
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const modeInfo = (id) => (info?.modes || []).find(m => m.id === id) || { uses_color: true, uses_speed: true };
@@ -243,15 +291,18 @@ const modeInfo = (id) => (info?.modes || []).find(m => m.id === id) || { uses_co
 const MOUSE_SVG = `<div class="mouse-wrap"><img src="mousetop.png" alt="Redragon M721-Pro"><div class="marker up" style="left:24.75%;top:17.84%"><span class="num">1</span><span class="nm">Left click</span></div><div class="marker up" style="left:72.58%;top:17.84%"><span class="num">2</span><span class="nm">Right click</span></div><div class="marker up" style="left:46.82%;top:23.45%"><span class="num">3</span><span class="nm">Middle</span></div><div class="marker right" style="left:7.02%;top:33.47%"><span class="num">4</span><span class="nm">Forward</span></div><div class="marker right" style="left:7.02%;top:40.08%"><span class="num">5</span><span class="nm">Backward</span></div><div class="marker right" style="left:10.03%;top:52.91%"><span class="num">6</span><span class="nm">Fire</span></div><div class="marker right" style="left:51.84%;top:38.68%"><span class="num">7</span><span class="nm">DPI +</span></div><div class="marker right" style="left:51.84%;top:46.49%"><span class="num">8</span><span class="nm">DPI -</span></div><div class="marker right" style="left:51.84%;top:55.51%"><span class="num">9</span><span class="nm">LED mode</span></div></div>`;
 
 function renderStatus() {
+  const dot = $("#dot"), text = $("#status");
+  if (!dot) return;
   const on = devices.length > 0;
-  $("#dot").className = "dot" + (on ? " ok" : "");
-  $("#status").textContent = on ? "conectado" : "desconectado";
+  dot.className = "dot" + (on ? " ok" : "");
+  text.textContent = on ? "conectado" : "desconectado";
 }
 
 async function init() {
   try {
     info = await invoke("control_info");
     saved = await invoke("list_profiles");
+    ledModes = await invoke("list_led_modes");
   } catch (e) { console.error(e); }
   await refreshDevice(true);
 }
@@ -270,7 +321,19 @@ async function refreshDevice(force) {
 
 async function loadState() {
   try {
-    state = await invoke("read_state");
+    let fresh = await invoke("read_state");
+    // primeira execucao: usa a cor atual do perfil ativo como cor do estagio 1
+    if (info && !info.stage_colors_saved) {
+      const c = clone(fresh.profiles[fresh.active_profile].led.color);
+      info.stage_colors[0] = c;
+      info.stage_colors_saved = true;
+      invoke("set_stage_color", { stage: 0, color: c }).catch(() => {});
+    }
+    const p = fresh.profiles[fresh.active_profile];
+    if (JSON.stringify(p.led.color) !== JSON.stringify(stageColor(p.active_stage))) {
+      try { fresh = await invoke("apply_stage_color"); } catch {}
+    }
+    state = fresh;
     editProfile = state.active_profile;
     draft = clone(state.profiles[editProfile]);
     msg = null;
@@ -280,13 +343,57 @@ async function loadState() {
   }
 }
 
+const isDirty = () => !!draft && !!state && JSON.stringify(draft) !== JSON.stringify(state.profiles[editProfile]);
+
+// Cor escolhida no LED (perfil ativo, estagio 1) vira a cor personalizada do estagio 1.
+async function rememberStage1(color) {
+  if (!info || !draft || !state || editProfile !== state.active_profile || draft.active_stage !== 0) return;
+  info.stage_colors[0] = clone(color);
+  try { info.stage_colors = await invoke("set_stage_color", { stage: 0, color: info.stage_colors[0] }); } catch {}
+}
+const stageColor = (i) => clone((info?.stage_colors || [[255,0,0],[0,0,255],[0,255,0],[255,0,255],[255,255,0]])[Math.min(4, Math.max(0, i | 0))]);
+const colorHexOf = (c) => "#" + c.map(b => b.toString(16).padStart(2, "0")).join("");
+
+// Mudações físicas no mouse (botões de perfil/DPI/LED) aparecem na hora.
+async function syncFromMouse() {
+  if (busy || !state || !devices.length) return;
+  let snap;
+  try { snap = await invoke("read_active"); } catch { return; }
+  if (busy) return;
+  const known = state.profiles[snap.active_profile];
+  if (snap.active_profile === state.active_profile && known &&
+      snap.active_stage === known.active_stage &&
+      JSON.stringify(snap.led) === JSON.stringify(known.led)) return;
+  // botão físico de DPI/perfil: regrava no LED do perfil a cor do estágio ativo.
+  // O firmware pisca a cor padrão e depois restaura a cor antiga do perfil;
+  // reaplica sempre que o LED divergir da cor do estágio.
+  const expected = stageColor(snap.active_stage);
+  let fresh = null;
+  if (JSON.stringify(snap.led.color) !== JSON.stringify(expected)) {
+    try { fresh = await invoke("apply_stage_color"); } catch {}
+  }
+  if (!fresh) {
+    try { fresh = await invoke("read_state"); } catch { return; }
+  }
+  if (busy || JSON.stringify(fresh) === JSON.stringify(state)) return;
+  const dirty = isDirty();
+  const prevActive = state.active_profile;
+  state = fresh;
+  if (!dirty) {
+    if (editProfile === prevActive) editProfile = state.active_profile;
+    draft = clone(state.profiles[editProfile]);
+    msg = null;
+  }
+  render();
+}
+
 async function applyDraft() {
   if (busy || !draft) return;
   busy = true; render();
   try {
     state = await invoke("apply_profile", { profile: editProfile, settings: draft });
     draft = clone(state.profiles[editProfile]);
-    msg = { ok: true, text: `Perfil ${editProfile + 1} aplicado no mouse.` };
+    msg = { ok: true, text: `Perfil ${editProfile + 1} do mouse atualizado.` };
   } catch (e) { msg = { ok: false, text: String(e) }; }
   busy = false; render();
 }
@@ -296,7 +403,9 @@ async function activateProfile() {
   busy = true; render();
   try {
     state = await invoke("activate_profile", { profile: editProfile });
-    msg = { ok: true, text: `Mouse agora usa o perfil ${editProfile + 1}.` };
+    state = await invoke("apply_stage_color");
+    draft = clone(state.profiles[editProfile]);
+    msg = { ok: true, text: `Mouse agora usa o perfil do mouse ${editProfile + 1}.` };
   } catch (e) { msg = { ok: false, text: String(e) }; }
   busy = false; render();
 }
@@ -327,10 +436,10 @@ function render() {
     return;
   }
 
-  const tabs = [["dpi","DPI"],["led","LEDs"],["polling","Polling"],["profiles","Perfis"],["buttons","Botões"]]
+  const tabs = [["dpi","DPI"],["led","LEDs"],["polling","Polling"],["profiles","Presets"],["buttons","Botões"]]
     .map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("");
   const profiles = state.profiles.map((_, i) =>
-    `<button data-prof="${i}" class="${i === editProfile ? "sel" : ""}">Perfil ${i + 1}${i === state.active_profile ? '<span class="adot"></span>' : ""}</button>`).join("");
+    `<button data-prof="${i}" class="${i === editProfile ? "sel" : ""}" title="Perfil ${i + 1} do mouse (slot no hardware)">Perfil ${i + 1}${i === state.active_profile ? '<span class="adot"></span>' : ""}</button>`).join("");
 
   v.innerHTML = `
     <nav class="tabs">${tabs}</nav>
@@ -365,7 +474,9 @@ function uiDpi() {
       <label class="switch" title="Ativo"><input type="checkbox" data-dpi-en="${i}" ${st.enabled ? "checked" : ""}><span></span></label>
       <div class="stage-main">
         <div class="stage-top">
-          <span class="stage-name">Estágio ${i + 1}</span>
+          <span class="stage-name">${i === 0
+            ? `<input type="color" class="stage-color" data-stage-color="0" value="${colorHexOf(stageColor(0))}" title="Cor personalizada do estágio 1">Estágio 1 · personalizado`
+            : `<span class="swatch" style="background:${colorHexOf(stageColor(i))}"></span>Estágio ${i + 1}`}</span>
           <span class="dpi-edit"><input type="number" class="mono" data-dpi-num="${i}" min="100" max="32000" step="100" value="${st.dpi}"><span class="muted">DPI</span></span>
         </div>
         <input type="range" data-dpi-idx="${i}" min="0" max="${values.length - 1}" value="${idx}">
@@ -383,7 +494,8 @@ function uiDpi() {
     </div>
     ${stages}
     <p class="hint">O botão DPI do mouse percorre os estágios ativos. "Atual" escolhe o estágio ativo ao aplicar.<br>
-    100–16000 DPI em passos de 100; 16000–32000 em passos de 200. Valores fora disso ajustam para o mais próximo.</p>`;
+    100–16000 DPI em passos de 100; 16000–32000 em passos de 200. Valores fora disso ajustam para o mais próximo.<br>
+    Ao trocar de estágio (aqui ou no botão físico) o app regrava a cor do estágio no LED: 1 personalizado (color picker), 2 azul, 3 verde, 4 roxo, 5 amarelo.</p>`;
 }
 
 function uiLed() {
@@ -393,8 +505,19 @@ function uiLed() {
   const colorHex = "#" + draft.led.color.map(b => b.toString(16).padStart(2, "0")).join("");
   const bright = [0, 1, 2, 3].map(b =>
     `<button class="${b === draft.led.brightness ? "on" : ""}" data-bright="${b}">${b}</button>`).join("");
+  const custom = ledModes.map((x, i) => {
+    const sel = i === activeLedMode;
+    const hex = colorHexOf(sel ? draft.led.color : x.led.color);
+    return `<button class="effect ${sel ? "on" : ""}" data-ledmode="${i}" title="Modo personalizado"><span class="swatch" style="background:${hex}"></span>${esc(x.name)}</button>`;
+  }).join("");
   return `<h2>LEDs</h2>
     <div class="effects">${effects}</div>
+    <div class="field"><span class="name">Personalizado</span></div>
+    ${custom ? `<div class="effects">${custom}</div>` : `<p class="empty" style="margin:0 0 12px">Nenhum modo personalizado ainda.</p>`}
+    <div class="save-row" style="margin-bottom:16px">
+      <input type="text" id="ledModeName" placeholder="nome do modo (ex: roxo fixo)">
+      <button id="saveLedMode">Salvar modo atual</button>
+    </div>
     <div class="field">
       <span class="name">Cor</span>
       <input type="color" id="ledColor" value="${colorHex}" ${m.uses_color ? "" : "disabled"}>
@@ -420,14 +543,14 @@ function uiPolling() {
 function uiProfiles() {
   const list = saved.length
     ? saved.map(n => `<div class="saved-item"><span>${esc(n)}</span><div class="saved-actions"><button data-over="${esc(n)}">Atualizar</button><button data-load="${esc(n)}">Carregar</button></div></div>`).join("")
-    : `<p class="empty">Nenhum perfil salvo ainda.</p>`;
-  return `<h2>Perfis salvos</h2>
+    : `<p class="empty">Nenhum preset salvo ainda.</p>`;
+  return `<h2>Presets salvos</h2>
     <div class="save-row">
-      <input type="text" id="saveName" placeholder="nome do perfil (ex: fps, trabalho)">
-      <button class="primary" id="saveBtn">Salvar perfil atual</button>
+      <input type="text" id="saveName" placeholder="nome do preset (ex: fps, trabalho)">
+      <button class="primary" id="saveBtn">Salvar preset</button>
     </div>
     ${list}
-    <p class="hint">Salva DPI, polling e LEDs do perfil editado em ~/.config/m721pro/profiles/. Use "Atualizar" num perfil salvo para sobrescrevê-lo com o perfil atual. Carregar traz para a tela; depois clique em Aplicar.</p>`;
+    <p class="hint">Salva DPI, polling e LEDs do perfil editado como preset em ~/.config/m721pro/profiles/. Use "Atualizar" num preset salvo para sobrescrevê-lo com o perfil atual. Carregar traz para a tela; depois clique em Aplicar para gravar num dos 5 perfis do mouse.</p>`;
 }
 
 function uiButtons() {
@@ -440,7 +563,7 @@ function uiButtons() {
 function bind() {
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; msg = null; render(); }));
   document.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => {
-    editProfile = +b.dataset.prof; draft = clone(state.profiles[editProfile]); msg = null; render();
+    editProfile = +b.dataset.prof; draft = clone(state.profiles[editProfile]); activeLedMode = null; msg = null; render();
   }));
   $("#reload").addEventListener("click", async () => { msg = null; await refreshDevice(true); });
   $("#activateBtn").addEventListener("click", activateProfile);
@@ -454,6 +577,7 @@ function bindDpi() {
     const stages = [400, 800, 1600, 3200, 6400];
     draft.dpi_stages = stages.map(d => ({ enabled: true, dpi: d }));
     draft.active_stage = stages.indexOf(active);
+    draft.led.color = stageColor(draft.active_stage);
     draft.polling_hz = 1000;
     applyDraft();
   }));
@@ -474,9 +598,37 @@ function bindDpi() {
     e.target.value = dpi;
     el.closest(".stage").querySelector("[data-dpi-idx]").value = idx;
   }));
+  const readStageColor = (e) => {
+    const hex = e.target.value;
+    const color = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    info.stage_colors[0] = color;
+    if (draft.active_stage === 0) draft.led.color = clone(color);
+  };
+  document.querySelectorAll("[data-stage-color]").forEach(el => {
+    el.addEventListener("input", readStageColor);
+    el.addEventListener("change", async (e) => {
+      readStageColor(e);
+      try {
+        info.stage_colors = await invoke("set_stage_color", { stage: 0, color: info.stage_colors[0] });
+        msg = { ok: true, text: "Cor do estágio 1 salva. Clique em Aplicar para usar." };
+      } catch (err) { msg = { ok: false, text: String(err) }; }
+      render();
+    });
+  });
   document.querySelectorAll("[data-dpi-active]").forEach(b => b.addEventListener("click", () => {
-    draft.active_stage = +b.dataset.dpiActive; render();
+    draft.active_stage = +b.dataset.dpiActive;
+    draft.led.color = stageColor(draft.active_stage);
+    render();
   }));
+}
+
+// Se um modo personalizado esta selecionado, ajustes no LED atualizam o modo.
+async function persistLedMode() {
+  if (activeLedMode === null || !ledModes[activeLedMode]) return;
+  const name = ledModes[activeLedMode].name;
+  ledModes[activeLedMode].led = clone(draft.led);
+  try { ledModes = await invoke("save_led_mode", { name, led: draft.led }); } catch {}
+  if (tab === "led") render();
 }
 
 function bindLed() {
@@ -485,21 +637,49 @@ function bindLed() {
     const m = modeInfo(draft.led.mode);
     if (!m.uses_speed) draft.led.speed = 0;
     else if (!draft.led.speed) draft.led.speed = 4;
+    persistLedMode();
     render();
   }));
-  $("#ledColor")?.addEventListener("input", (e) => {
+  // WebKitGTK pode disparar só `change` no input type=color ao fechar o diálogo
+  const onColor = (e) => {
     const hex = e.target.value;
     draft.led.color = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
     const label = $("#ledColorVal");
     if (label) label.textContent = hex.toUpperCase();
+  };
+  $("#ledColor")?.addEventListener("input", onColor);
+  $("#ledColor")?.addEventListener("change", (e) => {
+    onColor(e);
+    rememberStage1(draft.led.color);
+    persistLedMode();
   });
-  $("#ledSpeed")?.addEventListener("input", (e) => {
+  const onSpeed = (e) => {
     draft.led.speed = +e.target.value;
     $("#ledSpeedVal").textContent = e.target.value;
-  });
+  };
+  $("#ledSpeed")?.addEventListener("input", onSpeed);
+  $("#ledSpeed")?.addEventListener("change", onSpeed);
+  $("#ledSpeed")?.addEventListener("change", persistLedMode);
   document.querySelectorAll("[data-bright]").forEach(b => b.addEventListener("click", () => {
-    draft.led.brightness = +b.dataset.bright; render();
+    draft.led.brightness = +b.dataset.bright; persistLedMode(); render();
   }));
+  document.querySelectorAll("[data-ledmode]").forEach(b => b.addEventListener("click", () => {
+    const m = ledModes[+b.dataset.ledmode];
+    if (!m) return;
+    activeLedMode = +b.dataset.ledmode;
+    draft.led = clone(m.led);
+    rememberStage1(draft.led.color);
+    render();
+  }));
+  $("#saveLedMode")?.addEventListener("click", async () => {
+    const name = $("#ledModeName").value;
+    try {
+      ledModes = await invoke("save_led_mode", { name, led: draft.led });
+      activeLedMode = ledModes.findIndex(m => m.name.toLowerCase() === name.trim().toLowerCase());
+      msg = { ok: true, text: `Modo personalizado salvo: ${name}` };
+    } catch (e) { msg = { ok: false, text: String(e) }; }
+    render();
+  });
 }
 
 function bindPolling() {
@@ -512,7 +692,7 @@ function bindProfiles() {
   const saveAs = async (name) => {
     try {
       saved = await invoke("save_profile", { name, settings: draft });
-      msg = { ok: true, text: `Perfil salvo: ${name}` };
+      msg = { ok: true, text: `Preset salvo: ${name}` };
     } catch (e) { msg = { ok: false, text: String(e) }; }
     render();
   };
@@ -521,13 +701,33 @@ function bindProfiles() {
   document.querySelectorAll("[data-load]").forEach(b => b.addEventListener("click", async () => {
     try {
       draft = await invoke("load_profile", { name: b.dataset.load });
-      msg = { ok: true, text: `Perfil ${b.dataset.load} carregado. Confira DPI/LEDs/Polling e clique em Aplicar.` };
+      msg = { ok: true, text: `Preset ${b.dataset.load} carregado. Confira DPI/LEDs/Polling e clique em Aplicar no perfil do mouse.` };
     } catch (e) { msg = { ok: false, text: String(e) }; }
     render();
   }));
 }
 
-setInterval(() => { if (!busy) refreshDevice(false); }, 2500);
+// Enquanto o usuario edita sem aplicar (dirty), pausa o polling HID para nao
+// disputar o lock do device nem causar engasgo na interface.
+setInterval(async () => {
+  if (busy || polling || document.hidden) return;
+  if (draft && state && isDirty()) return;
+  polling = true;
+  try {
+    if (!devices.length || Date.now() - lastDiscover > 5000) {
+      lastDiscover = Date.now();
+      await refreshDevice(false);
+    }
+    await syncFromMouse();
+  } finally { polling = false; }
+}, 1000);
+$("#infoBtn").addEventListener("click", () => $("#infoModal").showModal());
+$("#infoClose").addEventListener("click", () => $("#infoModal").close());
+$("#infoModal").addEventListener("click", (e) => { if (e.target.id === "infoModal") e.target.close(); });
+$("#infoModal").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  invoke("open_url", { url: a.href }).catch((err) => console.error(err));
+}));
 init();
 </script>
 </body>

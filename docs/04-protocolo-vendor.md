@@ -43,6 +43,30 @@ DPI: tabela de 238 codigos do sensor 0xD07 em
 [src-tauri/src/dpi_table.rs](../src-tauri/src/dpi_table.rs). Defaults de
 fabrica: 1000, 2000, 4000, 8000, 16000 DPI.
 
+## Cores de estágio de DPI
+
+O firmware não expõe registro de cor por estágio de DPI: ao trocar de estágio
+o LED pisca na cor padrão do estágio e depois volta para a cor gravada no
+perfil (`0x0449 + 8p`, R G B). O app adota cores indicadoras para cada estágio
+(`STAGE_COLORS`): estágio 1 personalizado (salvo em
+`~/.config/m721pro/stage_colors.json`, só estágio 1 é aceito por
+`save_stage_color`), estágio 2 `[0,0,255]` azul, 3 `[0,255,0]` verde, 4
+`[255,0,255]` roxo, 5 `[255,255,0]` amarelo.
+
+- `apply_stage_color`: relê perfil/estágio ativos, regrava a cor do estágio
+  ativo no LED do perfil e faz commit.
+- `apply_profile`: se `active_stage >= 1`, força a cor padrão do estágio no
+  LED gravado; estágio 0 usa a cor escolhida na aba LEDs.
+- O app reaplica a cor do estágio sempre que detecta divergência entre o LED
+  do perfil ativo e a cor esperada (troca física de DPI/perfil/LED).
+
+## Modos de LED personalizados
+
+`~/.config/m721pro/led_modes.json` guarda pares `{name, led}` (modo, cor,
+velocidade, brilho) como atalhos da UI; não é registro do firmware. Salvar com
+o mesmo nome (case-insensitive) sobrescreve o modo. A gravação no mouse só
+acontece em "Aplicar".
+
 ## Botoes / macros
 
 Ainda nao decodificados/validados neste firmware (mapeamento 0x82 + 4*slot por

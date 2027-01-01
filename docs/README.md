@@ -21,10 +21,27 @@ Mapeamento realizado em 2026-12-31 no Linux 6.18.70-1-lts.
 - Reconhece o mouse (`04d9:fc5c`) e mostra o estado lido do firmware.
 - Configura, por perfil (1–5): **DPI** (5 estágios, slider + número), **polling
   rate** (125/250/500/1000 Hz) e **LEDs** (8 efeitos, cor, velocidade, brilho).
+- Cor indicadora de cada estágio de DPI: estágio 1 personalizável (color
+  picker); estágios 2–5 fixos (azul, verde, roxo, amarelo). O app regrava a
+  cor do estágio ativo no LED do perfil, inclusive após troca pelo botão
+  físico do mouse. Não há registro de cor de estágio no firmware do M721-Pro;
+  quem pisca é o firmware e o app restaura a cor do estágio.
+- Modos de LED personalizados salvos no PC (`~/.config/m721pro/led_modes.json`);
+  editar um modo selecionado atualiza o próprio modo.
 - Ativa um perfil no mouse (`Usar perfil no mouse`).
-- Salva/carrega perfis localmente em `~/.config/m721pro/profiles/*.json`.
+- Salva/carrega **presets** localmente em `~/.config/m721pro/profiles/*.json`
+  (os 5 perfis do mouse são slots no firmware; presets são arquivos no PC).
+- Reflete na tela mudanças físicas feitas no mouse (perfil ativo, DPI, LED)
+  com polling leve de 1 s (`read_active`: 3 leituras HID), leitura completa só
+  quando algo muda; pausa durante edição não aplicada, janela oculta ou ocupado.
 - Presets de DPI: FPS (800 DPI) e Geral (1600 DPI), estágios 400/800/1600/3200/6400,
   polling 1000 Hz.
+- Modal de informações (ícone `i` no cabeçalho): specs USB/HID, interfaces,
+  protocolo/firmware, referências clicáveis (abrem no navegador via `xdg-open`)
+  e docs locais.
+- Ícone do dragão no título e na dock (Linux/Wayland): `bundle.icon` em
+  `tauri.conf.json`, desktop entry `m721pro.desktop` e ícone `m721pro.png`
+  em `~/.local/share/icons/hicolor/128x128/apps/`.
 - **Botões/macros**: ainda não remapeáveis (mapeamento no firmware não validado).
 
 ## Como rodar
@@ -34,6 +51,17 @@ sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 cargo tauri dev
 ```
+
+Os assets de `ui/` e `tauri.conf.json` são embutidos no binário; após mudar UI
+ou config, recompile (`cargo build --manifest-path src-tauri/Cargo.toml` ou
+`cargo tauri dev`). Ícone na dock (KDE Wayland): desktop entry e ícone
+instalados em `~/.local/share/applications/m721pro.desktop` e
+`~/.local/share/icons/hicolor/128x128/apps/m721pro.png` (`app_id` do Wayland é
+`m721pro`). Detalhes em [06-probing-ao-vivo.md](06-probing-ao-vivo.md).
+
+Arquivos de configuração em `~/.config/m721pro/`:
+`profiles/*.json` (presets), `stage_colors.json` (cor do estágio 1),
+`led_modes.json` (modos de LED personalizados).
 
 ## Resumo de hardware
 

@@ -20,7 +20,48 @@ deve ser chamado pelo caminho absoluto, pois `sudo` não usa `~/.cargo/bin`).
 cargo tauri dev
 ```
 
-Reiniciar após mudar `ui/` ou `tauri.conf.json` (assets são embutidos no build).
+Reiniciar após mudar `ui/` ou `tauri.conf.json` (assets são embutidos no build;
+alternativa: `cargo build --manifest-path src-tauri/Cargo.toml` e rodar
+`src-tauri/target/debug/m721pro`).
+
+### Ícone do dragão no título e na dock (KDE Wayland/Arch)
+
+O `tauri.conf.json` já traz `bundle.icon: ["icons/icon.png"]`, que o Tauri
+embute como ícone padrão da janela no Linux. Na dock, o KDE casa a janela pelo
+`app_id` Wayland, que é `m721pro` (nome do binário). Para o ícone aparecer na
+dock, instale o desktop entry e o ícone com esse nome:
+
+```bash
+install -Dm644 src-tauri/icons/icon.png ~/.local/share/icons/hicolor/128x128/apps/m721pro.png
+install -Dm644 /dev/stdin ~/.local/share/applications/m721pro.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Redragon M721-Pro
+Comment=Configurador Redragon M721-Pro
+Exec=/home/dyegoalves/projetos/driver-linux-m721pro-redragon/src-tauri/target/debug/m721pro
+Icon=m721pro
+Terminal=false
+Categories=Utility;Settings;
+StartupNotify=true
+EOF
+kbuildsycoca6 --noincremental
+update-desktop-database ~/.local/share/applications
+```
+
+Conferir o `app_id` enviado ao compositor:
+
+```bash
+WAYLAND_DEBUG=1 ./src-tauri/target/debug/m721pro 2>&1 | grep -E 'set_app_id|set_title'
+# -> xdg_toplevel#...set_title("Redragon M721-Pro")
+# -> xdg_toplevel#...set_app_id("m721pro")
+```
+
+### Modal de informações / links externos
+
+O ícone `i` no cabeçalho abre o modal com specs de hardware e referências. Os
+links chamam o comando Tauri `open_url`, que valida `http://`/`https://` e
+executa `xdg-open <url>`; requer `xdg-open` instalado (pacote `xdg-utils`).
+
 
 ## 3. Binário de diagnóstico `probe`
 

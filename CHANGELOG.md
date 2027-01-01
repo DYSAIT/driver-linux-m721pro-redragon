@@ -7,6 +7,34 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Cor indicadora por estágio de DPI: estágio 1 personalizável (color picker,
+  salvo em `~/.config/m721pro/stage_colors.json`), estágios 2–5 fixos (azul,
+  verde, roxo, amarelo); app regrava a cor do estágio ativo no LED do perfil,
+  inclusive após troca física no mouse.
+- Modos de LED personalizados salvos em `~/.config/m721pro/led_modes.json`
+  (salvar, selecionar e editar o modo selecionado).
+- Leitura leve `read_active` (3 leituras HID) para polling de 1 s, com pausa
+  durante edição não aplicada, janela oculta ou operação em andamento.
+- Modal de informações do hardware no cabeçalho (ícone `i`) com specs USB/HID,
+  protocolo/firmware, referências clicáveis via `open_url` (`xdg-open`) e docs
+  locais.
+- Ícone do dragão no título e na dock (Linux/Wayland): `bundle.icon` em
+  `tauri.conf.json`, desktop entry `m721pro.desktop` e ícone `m721pro.png`.
+
+### Alterado
+
+- Cabeçalho da UI: removido logo à esquerda; título "M721-PRO / GAMING MOUSE"
+  centralizado de verdade e status à direita em posição absoluta.
+- Sessões F5 no hidraw serializadas por mutex (`DEV_LOCK`).
+- Documentação atualizada: arquitetura, protocolo, execução/ícone/dock e
+  referências.
+
+### Corrigido
+
+- Links externos do modal de informações não abriam no navegador.
+
 ## [0.1.2] - 2027-01-01
 
 ### Corrigido

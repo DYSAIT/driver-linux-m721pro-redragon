@@ -5,6 +5,7 @@
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::thread::sleep;
 use std::time::Duration;
 
@@ -18,7 +19,74 @@ const CMD_COMMIT: u8 = 0xF1;
 const PAYLOAD_OFFSET: usize = 8;
 const FRAME_DELAY: Duration = Duration::from_millis(10);
 
+// Sessoes F5 no mesmo hidraw nao podem se sobrepor (sync da UI x Aplicar).
+static DEV_LOCK: Mutex<()> = Mutex::new(());
+
+fn lock_device() -> std::sync::MutexGuard<'static, ()> {
+    DEV_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 const PROFILE_PAGES: [u16; 5] = [0x0042, 0x0102, 0x01b2, 0x0262, 0x0312];
+
+/// Cor indicadora padrao de cada estagio de DPI (o firmware pisca essa cor ao
+/// trocar de estagio e volta para a cor do perfil; o app regrava a cor do
+/// estagio). O estagio 1 e personalizavel pelo usuario (stage_colors.json).
+pub const STAGE_COLORS: [[u8; 3]; 5] = [
+    [255, 0, 0],
+    [0, 0, 255],
+    [0, 255, 0],
+    [255, 0, 255],
+    [255, 255, 0],
+];
+
+fn stage_colors_path() -> Result<PathBuf, String> {
+    Ok(config_base()?.join("stage_colors.json"))
+}
+
+pub fn stage_colors_saved() -> bool {
+    stage_colors_path()
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|d| serde_json::from_str::<Vec<[u8; 3]>>(&d).ok())
+        .is_some()
+}
+
+fn merge_stage_colors(saved: Option<Vec<[u8; 3]>>) -> [[u8; 3]; 5] {
+    let mut out = STAGE_COLORS;
+    // so o estagio 1 e personalizavel; 2-5 sempre usam os padroes
+    if let Some(c) = saved.and_then(|v| v.into_iter().next()) {
+        out[0] = c;
+    }
+    out
+}
+
+pub fn stage_colors() -> [[u8; 3]; 5] {
+    let saved = stage_colors_path()
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|d| serde_json::from_str::<Vec<[u8; 3]>>(&d).ok());
+    merge_stage_colors(saved)
+}
+
+pub fn save_stage_color(stage: u8, color: [u8; 3]) -> Result<Vec<[u8; 3]>, String> {
+    if stage >= 5 {
+        return Err(format!("estagio invalido: {}", stage + 1));
+    }
+    if stage != 0 {
+        return Err(format!("estagio {} usa cor padrao", stage + 1));
+    }
+    let mut colors = stage_colors();
+    colors[stage as usize] = color;
+    let path = stage_colors_path()?;
+    let json = serde_json::to_string_pretty(&colors.to_vec()).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, &json).map_err(|e| format!("salvar cor do estagio: {e}"))?;
+    std::fs::rename(&tmp, &path).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("salvar cor do estagio: {e}")
+    })?;
+    Ok(colors.to_vec())
+}
 const COMMIT_FLAGS: [u8; 5] = [0x04, 0x01, 0x02, 0x08, 0x10];
 
 pub const MODES: &[(&str, &str, u16, bool, bool)] = &[
@@ -47,6 +115,8 @@ pub struct ControlInfo {
     pub dpi_values: Vec<u16>,
     pub polling_rates: Vec<u16>,
     pub profiles: usize,
+    pub stage_colors: Vec<[u8; 3]>,
+    pub stage_colors_saved: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -78,6 +148,13 @@ pub struct DeviceState {
     pub profiles: Vec<ProfileSettings>,
 }
 
+#[derive(Clone, Debug, Serialize)]
+pub struct ActiveState {
+    pub active_profile: u8,
+    pub active_stage: u8,
+    pub led: Led,
+}
+
 pub fn control_info() -> ControlInfo {
     ControlInfo {
         modes: MODES
@@ -92,6 +169,8 @@ pub fn control_info() -> ControlInfo {
         dpi_values: DPI_CODES.iter().map(|(d, _)| *d).collect(),
         polling_rates: vec![125, 250, 500, 1000],
         profiles: 5,
+        stage_colors: stage_colors().to_vec(),
+        stage_colors_saved: stage_colors_saved(),
     }
 }
 
@@ -274,7 +353,48 @@ impl Hid {
     }
 }
 
+fn parse_led(led_bytes: &[u8]) -> Led {
+    let mode = mode_id_by_code(led_bytes[3], led_bytes[5]);
+    let uses_speed = mode_by_id(&mode).map(|(_, _, _, s)| s).unwrap_or(true);
+    let stored_speed = led_bytes[4];
+    let speed = if uses_speed && stored_speed > 0 {
+        9u8.saturating_sub(stored_speed)
+    } else {
+        0
+    };
+    Led {
+        mode,
+        color: [led_bytes[0], led_bytes[1], led_bytes[2]],
+        speed,
+        brightness: led_bytes[6],
+    }
+}
+
 pub fn read_state() -> Result<DeviceState, String> {
+    let _guard = lock_device();
+    read_state_locked()
+}
+
+/// Leitura leve do perfil/estagio/LED ativos para o polling da UI.
+pub fn read_active() -> Result<ActiveState, String> {
+    let _guard = lock_device();
+    let path = vendor_path()?;
+    let hid = Hid::open(&path)?;
+    hid.session(|h| {
+        let active = h.read(2, 0x002c, 2)?;
+        let active_profile = active[0].min(4);
+        let page = h.read(3, PROFILE_PAGES[active_profile as usize], 32)?;
+        let active_stage = page[0].min(4);
+        let led_bytes = h.read(2, 0x0449 + 8 * active_profile as u16, 7)?;
+        Ok(ActiveState {
+            active_profile,
+            active_stage,
+            led: parse_led(&led_bytes),
+        })
+    })
+}
+
+fn read_state_locked() -> Result<DeviceState, String> {
     let path = vendor_path()?;
     let hid = Hid::open(&path)?;
     hid.session(|h| {
@@ -294,29 +414,38 @@ pub fn read_state() -> Result<DeviceState, String> {
                 });
             }
             let led_bytes = h.read(2, 0x0449 + 8 * p as u16, 7)?;
-            let mode_id = mode_id_by_code(led_bytes[3], led_bytes[5]);
-            let uses_speed = mode_by_id(&mode_id).map(|(_, _, _, s)| s).unwrap_or(true);
-            let stored_speed = led_bytes[4];
-            let speed = if uses_speed && stored_speed > 0 {
-                9u8.saturating_sub(stored_speed)
-            } else {
-                0
-            };
             let poll = h.read(2, poll_addr(p), 1)?;
             profiles.push(ProfileSettings {
                 dpi_stages,
                 active_stage,
                 polling_hz: poll_hz(poll[0]),
-                led: Led {
-                    mode: mode_id,
-                    color: [led_bytes[0], led_bytes[1], led_bytes[2]],
-                    speed,
-                    brightness: led_bytes[6],
-                },
+                led: parse_led(&led_bytes),
             });
         }
         Ok(DeviceState { active_profile, profiles })
     })
+}
+
+/// Regrava no perfil ativo a cor do estagio de DPI ativo (o firmware pisca a
+/// cor do estagio e depois restaura a cor antiga do perfil; o app mantem a
+/// cor padrao de cada estagio; o estagio 1 e personalizavel).
+pub fn apply_stage_color() -> Result<DeviceState, String> {
+    let _guard = lock_device();
+    let path = vendor_path()?;
+    let hid = Hid::open(&path)?;
+    hid.session(|h| {
+        let active = h.read(2, 0x002c, 2)?;
+        let p = active[0].min(4);
+        let page = h.read(3, PROFILE_PAGES[p as usize], 32)?;
+        let stage = page[0].min(4) as usize;
+        let addr = 0x0449 + 8 * p as u16;
+        let mut led = h.read(2, addr, 7)?;
+        led[0..3].copy_from_slice(&stage_colors()[stage]);
+        h.write(addr, &led)?;
+        h.commit()?;
+        Ok(())
+    })?;
+    read_state_locked()
 }
 
 /// Grava DPI, polling e LED de um perfil e aplica com a sequencia de commit.
@@ -339,10 +468,16 @@ pub fn apply_profile(profile: u8, s: &ProfileSettings) -> Result<(), String> {
     };
     let pcode = poll_code(s.polling_hz)
         .ok_or_else(|| format!("polling invalido: {} Hz", s.polling_hz))?;
+    // estagios 2-5 sempre usam a cor padrao do estagio no LED
+    let led_rgb = if s.active_stage >= 1 {
+        STAGE_COLORS[s.active_stage.min(4) as usize]
+    } else {
+        s.led.color
+    };
     let mut led_payload = vec![
-        s.led.color[0],
-        s.led.color[1],
-        s.led.color[2],
+        led_rgb[0],
+        led_rgb[1],
+        led_rgb[2],
         mode_byte,
         speed_byte,
         mode2,
@@ -356,6 +491,7 @@ pub fn apply_profile(profile: u8, s: &ProfileSettings) -> Result<(), String> {
         stage_codes.push(code);
     }
 
+    let _guard = lock_device();
     let path = vendor_path()?;
     let hid = Hid::open(&path)?;
     hid.session(|h| {
@@ -377,6 +513,7 @@ pub fn activate_profile(profile: u8) -> Result<(), String> {
     if profile >= 5 {
         return Err(format!("perfil invalido: {profile}"));
     }
+    let _guard = lock_device();
     let path = vendor_path()?;
     let hid = Hid::open(&path)?;
     hid.session(|h| {
@@ -388,7 +525,7 @@ pub fn activate_profile(profile: u8) -> Result<(), String> {
 
 // --- perfis salvos localmente ------------------------------------------------
 
-pub fn profiles_dir() -> Result<PathBuf, String> {
+fn config_base() -> Result<PathBuf, String> {
     let base = match std::env::var("XDG_CONFIG_HOME") {
         Ok(v) if !v.is_empty() => PathBuf::from(v),
         _ => {
@@ -396,7 +533,13 @@ pub fn profiles_dir() -> Result<PathBuf, String> {
             PathBuf::from(home).join(".config")
         }
     };
-    let dir = base.join("m721pro").join("profiles");
+    let dir = base.join("m721pro");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("criar {}: {e}", dir.display()))?;
+    Ok(dir)
+}
+
+pub fn profiles_dir() -> Result<PathBuf, String> {
+    let dir = config_base()?.join("profiles");
     std::fs::create_dir_all(&dir).map_err(|e| format!("criar {}: {e}", dir.display()))?;
     Ok(dir)
 }
@@ -437,7 +580,14 @@ pub fn save_profile(name: &str, settings: &ProfileSettings) -> Result<Vec<String
     let slug = profile_slug(name)?;
     let dir = profiles_dir()?;
     let json = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
-    std::fs::write(dir.join(format!("{slug}.json")), json).map_err(|e| format!("salvar perfil: {e}"))?;
+    // escreve em tmp e renomeia: crash no meio nao corrompe o perfil existente
+    let target = dir.join(format!("{slug}.json"));
+    let tmp = dir.join(format!(".{slug}.json.tmp"));
+    std::fs::write(&tmp, &json).map_err(|e| format!("salvar perfil: {e}"))?;
+    std::fs::rename(&tmp, &target).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("salvar perfil: {e}")
+    })?;
     Ok(list_profiles())
 }
 
@@ -446,6 +596,49 @@ pub fn load_profile(name: &str) -> Result<ProfileSettings, String> {
     let path = profiles_dir()?.join(format!("{slug}.json"));
     let data = std::fs::read_to_string(&path).map_err(|e| format!("ler {}: {e}", path.display()))?;
     serde_json::from_str(&data).map_err(|e| format!("perfil invalido: {e}"))
+}
+
+// --- modos de LED personalizados --------------------------------------------
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct LedMode {
+    pub name: String,
+    pub led: Led,
+}
+
+fn led_modes_path() -> Result<PathBuf, String> {
+    Ok(config_base()?.join("led_modes.json"))
+}
+
+pub fn list_led_modes() -> Vec<LedMode> {
+    let Ok(path) = led_modes_path() else { return vec![] };
+    let Ok(data) = std::fs::read_to_string(path) else { return vec![] };
+    serde_json::from_str(&data).unwrap_or_default()
+}
+
+pub fn save_led_mode(name: &str, led: &Led) -> Result<Vec<LedMode>, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("nome do modo vazio".into());
+    }
+    if mode_by_id(&led.mode).is_none() {
+        return Err(format!("modo de LED invalido: {}", led.mode));
+    }
+    let mut modes = list_led_modes();
+    let entry = LedMode { name: name.to_string(), led: led.clone() };
+    match modes.iter_mut().find(|m| m.name.eq_ignore_ascii_case(name)) {
+        Some(m) => *m = entry,
+        None => modes.push(entry),
+    }
+    let path = led_modes_path()?;
+    let json = serde_json::to_string_pretty(&modes).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, &json).map_err(|e| format!("salvar modo: {e}"))?;
+    std::fs::rename(&tmp, &path).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("salvar modo: {e}")
+    })?;
+    Ok(modes)
 }
 
 #[cfg(test)]
@@ -463,5 +656,14 @@ mod tests {
         assert_eq!(mode_id_by_code(1, 2), "steady");
         assert_eq!(code_for_dpi(1000), Some(0x000b));
         assert_eq!(dpi_for_code(0x000b), Some(1000));
+    }
+
+    #[test]
+    fn only_stage_1_color_is_customizable() {
+        let saved = Some(vec![[1, 2, 3], [9, 9, 9], [9, 9, 9], [9, 9, 9], [9, 9, 9]]);
+        let colors = merge_stage_colors(saved);
+        assert_eq!(colors[0], [1, 2, 3]);
+        assert_eq!(&colors[1..], &STAGE_COLORS[1..]);
+        assert_eq!(colors[3], [255, 0, 255]);
     }
 }
