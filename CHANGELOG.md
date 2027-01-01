@@ -7,6 +7,8 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.2.0-alpha.1] - 2027-01-01
+
 ### Adicionado
 
 - Cor indicadora por estágio de DPI: estágio 1 personalizável (color picker,
@@ -73,6 +75,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Regra udev para acesso sem root ao hidraw do mouse.
 - Script `scripts/release.sh` para releases SemVer (bump, commit e tag `vX.Y.Z`).
 
+[0.2.0-alpha.1]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.0-alpha.1
 [0.1.2]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.1.2
 [0.1.1]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.1.1
 [0.1.0]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.1.0
