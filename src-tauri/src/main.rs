@@ -7,9 +7,20 @@ mod protocol;
 use device::HidrawDev;
 use protocol::{ControlInfo, DeviceState, ProfileSettings};
 
+/// Roda I/O bloqueante (hidraw/sysfs com sleeps) fora da thread da UI.
+async fn blocking<T, F>(f: F) -> Result<T, String>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(f)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
-fn discover() -> Vec<HidrawDev> {
-    device::discover()
+async fn discover() -> Vec<HidrawDev> {
+    blocking(device::discover).await.unwrap_or_default()
 }
 
 #[tauri::command]
@@ -18,35 +29,41 @@ fn control_info() -> ControlInfo {
 }
 
 #[tauri::command]
-fn read_state() -> Result<DeviceState, String> {
-    protocol::read_state()
+async fn read_state() -> Result<DeviceState, String> {
+    blocking(protocol::read_state).await?
 }
 
 #[tauri::command]
-fn apply_profile(profile: u8, settings: ProfileSettings) -> Result<DeviceState, String> {
-    protocol::apply_profile(profile, &settings)?;
-    protocol::read_state()
+async fn apply_profile(profile: u8, settings: ProfileSettings) -> Result<DeviceState, String> {
+    blocking(move || {
+        protocol::apply_profile(profile, &settings)?;
+        protocol::read_state()
+    })
+    .await?
 }
 
 #[tauri::command]
-fn activate_profile(profile: u8) -> Result<DeviceState, String> {
-    protocol::activate_profile(profile)?;
-    protocol::read_state()
+async fn activate_profile(profile: u8) -> Result<DeviceState, String> {
+    blocking(move || {
+        protocol::activate_profile(profile)?;
+        protocol::read_state()
+    })
+    .await?
 }
 
 #[tauri::command]
-fn list_profiles() -> Vec<String> {
-    protocol::list_profiles()
+async fn list_profiles() -> Vec<String> {
+    blocking(protocol::list_profiles).await.unwrap_or_default()
 }
 
 #[tauri::command]
-fn save_profile(name: String, settings: ProfileSettings) -> Result<Vec<String>, String> {
-    protocol::save_profile(&name, &settings)
+async fn save_profile(name: String, settings: ProfileSettings) -> Result<Vec<String>, String> {
+    blocking(move || protocol::save_profile(&name, &settings)).await?
 }
 
 #[tauri::command]
-fn load_profile(name: String) -> Result<ProfileSettings, String> {
-    protocol::load_profile(&name)
+async fn load_profile(name: String) -> Result<ProfileSettings, String> {
+    blocking(move || protocol::load_profile(&name)).await?
 }
 
 fn main() {
