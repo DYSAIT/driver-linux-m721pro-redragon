@@ -92,7 +92,6 @@ c0
   85 07 09 07  95 07 81 00     Report ID 7, Input (Array) -> 7 bytes
   85 08 09 08  95 07 81 00     Report ID 8, Input (Array) -> 7 bytes
 c0
-c0
 ```
 
 ### Relatórios do IF2

@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redragon M721-Pro</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #070708; --panel: #101012; --panel-2: #18181b; --border: #2a2a2e;
+    --text: #f2f2f4; --muted: #9a9aa2; --red: #e1262d; --red-2: #b81b21; --red-dark: #2a0f10;
+    --ok: #55d97a; --warn: #ffb15c;
+    --btn-h: 34px; --btn-px: 14px; --btn-fs: 12.5px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background-image: linear-gradient(135deg, rgba(225,38,45,.05) 0 2px, transparent 2px 14px);
+  }
+  .app { width: 100%; max-width: 1700px; margin: 0 auto; padding: 0 24px 60px; height: 100vh; display: flex; flex-direction: column; }
+  #view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 14px 4px 10px;
+  }
+  .logo { height: 40px; width: auto; border-radius: 8px; }
+  header .model { flex: 1; text-align: center; font-weight: 800; font-size: 24px; letter-spacing: .08em; color: var(--red); text-shadow: 0 0 18px rgba(225,38,45,.35); }
+  header .model small { display: block; font-size: 10px; letter-spacing: .25em; color: var(--muted); font-weight: 600; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-width: 120px; justify-content: flex-end; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(85,217,122,.7); }
+
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  .tabs button {
+    font: inherit; font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    height: var(--btn-h); padding: 0 8px; border-radius: 6px; cursor: pointer;
+    background: #151517; color: #d7d7dc; border: 1px solid var(--border);
+    transition: .15s;
+  }
+  .tabs button:hover { border-color: var(--red); }
+  .tabs button.on { background: linear-gradient(180deg, var(--red) 0%, var(--red-2) 100%); border-color: var(--red); color: #fff; }
+
+  .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: stretch; flex: 1; min-height: 0; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .visual { display: none; }
+    .panel { padding: 14px 16px; }
+    .app { padding: 0 14px 56px; }
+    header { padding: 10px 2px 8px; gap: 10px; flex-wrap: wrap; }
+    header .model { font-size: 19px; text-align: left; flex: 1 1 auto; }
+    .status { min-width: 0; }
+    .tabs { margin-bottom: 10px; }
+    .stage { padding: 3px 0; }
+    .footer { padding: 8px 14px; }
+  }
+  @media (max-height: 740px) {
+    :root { --btn-h: 30px; }
+    header { padding: 8px 4px 6px; }
+    .logo { height: 30px; }
+    header .model { font-size: 19px; }
+    .tabs { margin-bottom: 8px; }
+    .tabs button { padding: 0 6px; }
+    .panel { padding: 12px 18px; }
+    .panel h2 { margin-bottom: 8px; }
+    .card-head { margin-bottom: 8px; }
+    .stage { padding: 2px 0; }
+    .effects { gap: 5px; margin-bottom: 8px; }
+    .effect { padding: 0 8px; }
+    .field { padding: 4px 0; }
+    .hint { margin-top: 6px; }
+    .profile-row { margin-top: 7px; }
+    .profile-row button { padding: 0 4px; }
+    .footer { padding: 6px 18px; }
+    .msg { margin-bottom: 8px; padding: 7px 12px; }
+  }
+  @media (max-width: 600px) {
+    .app { padding: 0 14px 64px; }
+    header { padding: 14px 2px 10px; gap: 10px; flex-wrap: wrap; }
+    header .model { font-size: 19px; text-align: left; flex: 1 1 auto; }
+    .status { min-width: 0; }
+    .rates { grid-template-columns: repeat(2, 1fr); }
+    .btn-list { grid-template-columns: 1fr; }
+    .profile-row { grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); }
+    .panel { padding: 16px; }
+    .save-row { flex-wrap: wrap; }
+    .save-row input { min-width: 0; flex: 1 1 160px; }
+    .field { flex-wrap: wrap; gap: 8px; }
+    .field .name { width: auto; min-width: 78px; }
+    .stage { gap: 8px; }
+    .dpi-edit input { width: 68px; }
+    .current-btn { min-width: 52px; padding: 0 8px; }
+    .tabs button { font-size: 11px; padding: 0 4px; }
+    .footer { gap: 8px; padding: 10px 14px; }
+    .footer button { flex: 1 1 auto; }
+    .footer .spacer { display: none; }
+    .card-head { align-items: flex-start; }
+  }
+  @media (max-width: 380px) {
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+    .rates { grid-template-columns: 1fr 1fr; }
+  }
+  .visual {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    min-height: 0; overflow: hidden;
+  }
+  .mouse-wrap { position: relative; width: 100%; max-width: 340px; max-height: 100%; }
+  .mouse-wrap img { width: auto; max-width: 100%; max-height: 100%; height: auto; display: block; filter: drop-shadow(0 8px 24px rgba(0,0,0,.5)); }
+  .marker { position: absolute; transform: translate(-50%, -50%); }
+  .marker .num {
+    width: 17px; height: 17px; border-radius: 50%; background: var(--red); border: 2px solid #0a0a0c;
+    color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.45);
+  }
+  .marker .nm {
+    position: absolute; left: 21px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    font-size: 9.5px; letter-spacing: .02em; background: rgba(8,8,10,.82); border: 1px solid #34343a;
+    color: #e8e8ec; padding: 2px 5px; border-radius: 4px; pointer-events: none;
+  }
+  .marker.left .nm { left: auto; right: 21px; }
+  .marker.up .nm { left: 50%; top: auto; bottom: 20px; right: auto; transform: translateX(-50%); }
+  .visual .cap { font-size: 11px; color: var(--muted); text-align: center; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .panel h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; font-weight: 700; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+
+  button {
+    font: inherit; font-size: var(--btn-fs); color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 6px; height: var(--btn-h); padding: 0 var(--btn-px); cursor: pointer; transition: .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; white-space: nowrap;
+  }
+  button:hover { border-color: var(--red); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: linear-gradient(180deg, var(--red) 0%, var(--red-2) 100%); border-color: var(--red); color: #fff; font-weight: 700; }
+  button.primary:hover { filter: brightness(1.1); }
+  input[type=text], input[type=number] {
+    font: inherit; color: var(--text); background: #0b0b0d; border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px;
+  }
+  input[type=range] { accent-color: var(--red); width: 100%; }
+  .mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+  .muted { color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+
+  .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+  .msg.ok { background: rgba(85,217,122,.08); border: 1px solid rgba(85,217,122,.3); color: var(--ok); }
+  .msg.err { background: rgba(225,38,45,.1); border: 1px solid rgba(225,38,45,.4); color: #ff9095; }
+
+  /* DPI */
+  .presets { display: flex; gap: 8px; }
+  .presets button { padding: 0 12px; }
+  .stage { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+  .stage:last-of-type { border-bottom: none; }
+  .stage-main { flex: 1; min-width: 0; }
+  .stage input[type=range] { height: 16px; margin: 2px 0 0; }
+  .stage .dpi-edit input { padding: 2px 6px; }
+  .stage-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; line-height: 1.2; }
+  .stage-name { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .dpi-edit input { width: 82px; text-align: right; padding: 4px 8px; font-weight: 700; }
+  .current-btn { height: calc(var(--btn-h) - 6px); padding: 0 10px; font-size: 11.5px; min-width: 62px; letter-spacing: .05em; }
+  .current-btn.on { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  .switch { position: relative; display: inline-block; width: 34px; height: 20px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #2a2a2e; border-radius: 999px; transition: .15s; cursor: pointer; }
+  .switch span::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: #a5a5ad; border-radius: 50%; transition: .15s; }
+  .switch input:checked + span { background: var(--red); }
+  .switch input:checked + span::before { transform: translateX(14px); background: #fff; }
+
+  /* LEDs */
+  .effects { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .effect { padding: 0 11px; height: var(--btn-h); justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; }
+  .effect.on { border-color: var(--red); background: var(--red-dark); color: #fff; font-weight: 600; }
+  .field { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .field .name { width: 92px; color: var(--muted); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; flex: none; }
+  .field input[type=color] { width: 44px; height: 30px; padding: 2px; border-radius: 6px; border: 1px solid var(--border); background: #0b0b0d; }
+  .field input[type=range] { flex: 1; }
+  .val { width: 26px; text-align: right; color: var(--muted); font-size: 13px; }
+  .seg { display: flex; gap: 4px; background: #0b0b0d; border: 1px solid var(--border); border-radius: 6px; padding: 3px; }
+  .seg button { border: none; background: transparent; height: 26px; padding: 0 12px; border-radius: 4px; color: var(--muted); }
+  .seg button.on { background: var(--red); color: #fff; font-weight: 700; }
+
+  /* polling */
+  .rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .rate { height: 64px; padding: 0 8px; flex-direction: column; gap: 2px; border-radius: 8px; }
+  .rate strong { display: block; font-size: 18px; }
+  .rate.on { border-color: var(--red); background: var(--red-dark); color: #fff; }
+
+  /* perfis salvos */
+  .save-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .save-row input { flex: 1; }
+  .saved-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: var(--panel-2); }
+  .saved-actions { display: flex; gap: 8px; }
+  .empty { color: var(--muted); font-size: 13px; }
+
+  /* botoes */
+  .btn-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-list li { display: flex; align-items: center; gap: 9px; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; }
+  .btn-list .num { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--red); color: var(--red); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+
+  /* barra de perfis + rodape */
+  .profile-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .profile-row button { height: var(--btn-h); padding: 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; position: relative; }
+  .profile-row button.sel { background: var(--red-dark); border-color: var(--red); color: #fff; }
+  .profile-row .adot { position: absolute; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+  .footer {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 9px 24px;
+    background: rgba(7,7,8,.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 24px rgba(0,0,0,.45);
+  }
+  .footer .spacer { flex: 1; }
+
+  .center-card { text-align: center; padding: 60px 24px; }
+  .center-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--red); }
+  .center-card p { margin: 0; color: var(--muted); }
+  .center-card button { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="logo.png" alt="Redragon" class="logo">
+    <div class="model">M721-PRO<small>GAMING MOUSE</small></div>
+    <div class="status"><span id="dot" class="dot"></span><span id="status">verificando...</span></div>
+  </header>
+  <div id="view"></div>
+</div>
+
+<script>
+const invoke = window.__TAURI__.core.invoke;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let info = null, devices = [], state = null, editProfile = 0, draft = null, saved = [], msg = null, busy = false, tab = "dpi";
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const modeInfo = (id) => (info?.modes || []).find(m => m.id === id) || { uses_color: true, uses_speed: true };
+
+const MOUSE_SVG = `<div class="mouse-wrap"><img src="mousetop.png" alt="Redragon M721-Pro"><div class="marker up" style="left:24.75%;top:17.84%"><span class="num">1</span><span class="nm">Left click</span></div><div class="marker up" style="left:72.58%;top:17.84%"><span class="num">2</span><span class="nm">Right click</span></div><div class="marker up" style="left:46.82%;top:23.45%"><span class="num">3</span><span class="nm">Middle</span></div><div class="marker right" style="left:7.02%;top:33.47%"><span class="num">4</span><span class="nm">Forward</span></div><div class="marker right" style="left:7.02%;top:40.08%"><span class="num">5</span><span class="nm">Backward</span></div><div class="marker right" style="left:10.03%;top:52.91%"><span class="num">6</span><span class="nm">Fire</span></div><div class="marker right" style="left:51.84%;top:38.68%"><span class="num">7</span><span class="nm">DPI +</span></div><div class="marker right" style="left:51.84%;top:46.49%"><span class="num">8</span><span class="nm">DPI -</span></div><div class="marker right" style="left:51.84%;top:55.51%"><span class="num">9</span><span class="nm">LED mode</span></div></div>`;
+
+function renderStatus() {
+  const on = devices.length > 0;
+  $("#dot").className = "dot" + (on ? " ok" : "");
+  $("#status").textContent = on ? "conectado" : "desconectado";
+}
+
+async function init() {
+  try {
+    info = await invoke("control_info");
+    saved = await invoke("list_profiles");
+  } catch (e) { console.error(e); }
+  await refreshDevice(true);
+}
+
+async function refreshDevice(force) {
+  const was = devices.length > 0;
+  try { devices = await invoke("discover"); } catch { devices = []; }
+  renderStatus();
+  const now = devices.length > 0;
+  if (force || was !== now) {
+    if (now) await loadState();
+    else { state = null; draft = null; }
+    render();
+  }
+}
+
+async function loadState() {
+  try {
+    state = await invoke("read_state");
+    editProfile = state.active_profile;
+    draft = clone(state.profiles[editProfile]);
+    msg = null;
+  } catch (e) {
+    state = null; draft = null;
+    msg = { ok: false, text: String(e) };
+  }
+}
+
+async function applyDraft() {
+  if (busy || !draft) return;
+  busy = true; render();
+  try {
+    state = await invoke("apply_profile", { profile: editProfile, settings: draft });
+    draft = clone(state.profiles[editProfile]);
+    msg = { ok: true, text: `Perfil ${editProfile + 1} aplicado no mouse.` };
+  } catch (e) { msg = { ok: false, text: String(e) }; }
+  busy = false; render();
+}
+
+async function activateProfile() {
+  if (busy) return;
+  busy = true; render();
+  try {
+    state = await invoke("activate_profile", { profile: editProfile });
+    msg = { ok: true, text: `Mouse agora usa o perfil ${editProfile + 1}.` };
+  } catch (e) { msg = { ok: false, text: String(e) }; }
+  busy = false; render();
+}
+
+function tabBody() {
+  if (tab === "dpi") return uiDpi();
+  if (tab === "led") return uiLed();
+  if (tab === "polling") return uiPolling();
+  if (tab === "profiles") return uiProfiles();
+  return uiButtons();
+}
+
+function render() {
+  renderStatus();
+  const v = $("#view");
+  if (!devices.length) {
+    v.innerHTML = `<div class="panel center-card"><h2>Mouse não encontrado</h2>
+      <p>Conecte o Redragon M721-Pro (04d9:fc5c) e clique em "Ler do mouse".</p></div>`;
+    return;
+  }
+  if (!state || !draft) {
+    const perm = msg && /permiss|hidraw/i.test(msg.text || "");
+    v.innerHTML = `<div class="panel center-card"><h2>Sem acesso ao mouse</h2>
+      <p>${esc(msg ? msg.text : "erro ao ler estado")}</p>
+      ${perm ? `<p class="hint mono">sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</p>` : ""}
+      <button class="primary" id="retry">Tentar novamente</button></div>`;
+    $("#retry")?.addEventListener("click", async () => { await loadState(); render(); });
+    return;
+  }
+
+  const tabs = [["dpi","DPI"],["led","LEDs"],["polling","Polling"],["profiles","Perfis"],["buttons","Botões"]]
+    .map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("");
+  const profiles = state.profiles.map((_, i) =>
+    `<button data-prof="${i}" class="${i === editProfile ? "sel" : ""}">Perfil ${i + 1}${i === state.active_profile ? '<span class="adot"></span>' : ""}</button>`).join("");
+
+  v.innerHTML = `
+    <nav class="tabs">${tabs}</nav>
+    ${msg ? `<div class="msg ${msg.ok ? "ok" : "err"}">${esc(msg.text)}</div>` : ""}
+    <div class="layout">
+      <aside class="visual">
+        ${MOUSE_SVG}
+        <div class="cap">Redragon M721-PRO<br>perfil no mouse: <strong style="color:var(--text)">${state.active_profile + 1}</strong></div>
+      </aside>
+      <div class="panel">${tabBody()}</div>
+    </div>
+    <div class="profile-row">${profiles}</div>
+    <div class="footer">
+      <button id="reload">Ler do mouse</button>
+      <button id="activateBtn" ${busy || editProfile === state.active_profile ? "disabled" : ""}>Usar perfil no mouse</button>
+      <div class="spacer"></div>
+      <button class="primary" id="applyBtn" ${busy ? "disabled" : ""}>Aplicar</button>
+    </div>`;
+
+  bind();
+  if (tab === "dpi") bindDpi();
+  if (tab === "led") bindLed();
+  if (tab === "polling") bindPolling();
+  if (tab === "profiles") bindProfiles();
+}
+
+function uiDpi() {
+  const values = info.dpi_values;
+  const stages = draft.dpi_stages.map((st, i) => {
+    const idx = Math.max(0, values.indexOf(st.dpi));
+    return `<div class="stage">
+      <label class="switch" title="Ativo"><input type="checkbox" data-dpi-en="${i}" ${st.enabled ? "checked" : ""}><span></span></label>
+      <div class="stage-main">
+        <div class="stage-top">
+          <span class="stage-name">Estágio ${i + 1}</span>
+          <span class="dpi-edit"><input type="number" class="mono" data-dpi-num="${i}" min="100" max="32000" step="100" value="${st.dpi}"><span class="muted">DPI</span></span>
+        </div>
+        <input type="range" data-dpi-idx="${i}" min="0" max="${values.length - 1}" value="${idx}">
+      </div>
+      <button class="current-btn ${i === draft.active_stage ? "on" : ""}" data-dpi-active="${i}">Atual</button>
+    </div>`;
+  }).join("");
+
+  return `<div class="card-head">
+      <h2 style="margin:0">DPI</h2>
+      <div class="presets">
+        <button data-preset="fps" ${busy ? "disabled" : ""}>FPS · 800</button>
+        <button data-preset="geral" ${busy ? "disabled" : ""}>Geral · 1600</button>
+      </div>
+    </div>
+    ${stages}
+    <p class="hint">O botão DPI do mouse percorre os estágios ativos. "Atual" escolhe o estágio ativo ao aplicar.<br>
+    100–16000 DPI em passos de 100; 16000–32000 em passos de 200. Valores fora disso ajustam para o mais próximo.</p>`;
+}
+
+function uiLed() {
+  const m = modeInfo(draft.led.mode);
+  const effects = info.modes.map(x =>
+    `<button class="effect ${x.id === draft.led.mode ? "on" : ""}" data-mode="${esc(x.id)}">${esc(x.label)}</button>`).join("");
+  const colorHex = "#" + draft.led.color.map(b => b.toString(16).padStart(2, "0")).join("");
+  const bright = [0, 1, 2, 3].map(b =>
+    `<button class="${b === draft.led.brightness ? "on" : ""}" data-bright="${b}">${b}</button>`).join("");
+  return `<h2>LEDs</h2>
+    <div class="effects">${effects}</div>
+    <div class="field">
+      <span class="name">Cor</span>
+      <input type="color" id="ledColor" value="${colorHex}" ${m.uses_color ? "" : "disabled"}>
+      <span class="mono muted" id="ledColorVal">${colorHex.toUpperCase()}</span>
+    </div>
+    <div class="field">
+      <span class="name">Velocidade</span>
+      <input type="range" id="ledSpeed" min="0" max="8" value="${draft.led.speed}" ${m.uses_speed ? "" : "disabled"}>
+      <span class="val mono" id="ledSpeedVal">${draft.led.speed}</span>
+    </div>
+    <div class="field">
+      <span class="name">Brilho</span>
+      <div class="seg">${bright}</div>
+    </div>`;
+}
+
+function uiPolling() {
+  const rates = info.polling_rates.map(hz =>
+    `<button class="rate ${hz === draft.polling_hz ? "on" : ""}" data-rate="${hz}"><strong>${hz}</strong><span class="muted">Hz</span></button>`).join("");
+  return `<h2>Polling rate</h2><div class="rates">${rates}</div>`;
+}
+
+function uiProfiles() {
+  const list = saved.length
+    ? saved.map(n => `<div class="saved-item"><span>${esc(n)}</span><div class="saved-actions"><button data-over="${esc(n)}">Atualizar</button><button data-load="${esc(n)}">Carregar</button></div></div>`).join("")
+    : `<p class="empty">Nenhum perfil salvo ainda.</p>`;
+  return `<h2>Perfis salvos</h2>
+    <div class="save-row">
+      <input type="text" id="saveName" placeholder="nome do perfil (ex: fps, trabalho)">
+      <button class="primary" id="saveBtn">Salvar perfil atual</button>
+    </div>
+    ${list}
+    <p class="hint">Salva DPI, polling e LEDs do perfil editado em ~/.config/m721pro/profiles/. Use "Atualizar" num perfil salvo para sobrescrevê-lo com o perfil atual. Carregar traz para a tela; depois clique em Aplicar.</p>`;
+}
+
+function uiButtons() {
+  const names = ["Left click", "Right click", "Middle button", "Forward", "Backward", "Fire", "DPI +", "DPI -", "LED mode"];
+  return `<h2>Botões</h2>
+    <div class="btn-list">${names.map((n, i) => `<li><span class="num">${i + 1}</span>${n}</li>`).join("")}</div>
+    <p class="hint">Botões físicos do M721-PRO. O remapeamento ainda está em validação no firmware deste modelo e entra na próxima etapa.</p>`;
+}
+
+function bind() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; msg = null; render(); }));
+  document.querySelectorAll("[data-prof]").forEach(b => b.addEventListener("click", () => {
+    editProfile = +b.dataset.prof; draft = clone(state.profiles[editProfile]); msg = null; render();
+  }));
+  $("#reload").addEventListener("click", async () => { msg = null; await refreshDevice(true); });
+  $("#activateBtn").addEventListener("click", activateProfile);
+  $("#applyBtn").addEventListener("click", applyDraft);
+}
+
+function bindDpi() {
+  const values = info.dpi_values;
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+    const active = b.dataset.preset === "fps" ? 800 : 1600;
+    const stages = [400, 800, 1600, 3200, 6400];
+    draft.dpi_stages = stages.map(d => ({ enabled: true, dpi: d }));
+    draft.active_stage = stages.indexOf(active);
+    draft.polling_hz = 1000;
+    applyDraft();
+  }));
+  document.querySelectorAll("[data-dpi-en]").forEach(el => el.addEventListener("change", (e) => {
+    draft.dpi_stages[+e.target.dataset.dpiEn].enabled = e.target.checked;
+  }));
+  document.querySelectorAll("[data-dpi-idx]").forEach(el => el.addEventListener("input", (e) => {
+    const i = +e.target.dataset.dpiIdx, dpi = values[+e.target.value];
+    draft.dpi_stages[i].dpi = dpi;
+    el.closest(".stage").querySelector(".dpi-edit input").value = dpi;
+  }));
+  document.querySelectorAll("[data-dpi-num]").forEach(el => el.addEventListener("change", (e) => {
+    const i = +e.target.dataset.dpiNum, wanted = +e.target.value;
+    let idx = values.indexOf(wanted);
+    if (idx < 0) idx = values.reduce((best, val, j) => Math.abs(val - wanted) < Math.abs(values[best] - wanted) ? j : best, 0);
+    const dpi = values[idx];
+    draft.dpi_stages[i].dpi = dpi;
+    e.target.value = dpi;
+    el.closest(".stage").querySelector("[data-dpi-idx]").value = idx;
+  }));
+  document.querySelectorAll("[data-dpi-active]").forEach(b => b.addEventListener("click", () => {
+    draft.active_stage = +b.dataset.dpiActive; render();
+  }));
+}
+
+function bindLed() {
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    draft.led.mode = b.dataset.mode;
+    const m = modeInfo(draft.led.mode);
+    if (!m.uses_speed) draft.led.speed = 0;
+    else if (!draft.led.speed) draft.led.speed = 4;
+    render();
+  }));
+  $("#ledColor")?.addEventListener("input", (e) => {
+    const hex = e.target.value;
+    draft.led.color = [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    const label = $("#ledColorVal");
+    if (label) label.textContent = hex.toUpperCase();
+  });
+  $("#ledSpeed")?.addEventListener("input", (e) => {
+    draft.led.speed = +e.target.value;
+    $("#ledSpeedVal").textContent = e.target.value;
+  });
+  document.querySelectorAll("[data-bright]").forEach(b => b.addEventListener("click", () => {
+    draft.led.brightness = +b.dataset.bright; render();
+  }));
+}
+
+function bindPolling() {
+  document.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => {
+    draft.polling_hz = +b.dataset.rate; render();
+  }));
+}
+
+function bindProfiles() {
+  const saveAs = async (name) => {
+    try {
+      saved = await invoke("save_profile", { name, settings: draft });
+      msg = { ok: true, text: `Perfil salvo: ${name}` };
+    } catch (e) { msg = { ok: false, text: String(e) }; }
+    render();
+  };
+  $("#saveBtn")?.addEventListener("click", () => saveAs($("#saveName").value));
+  document.querySelectorAll("[data-over]").forEach(b => b.addEventListener("click", () => saveAs(b.dataset.over)));
+  document.querySelectorAll("[data-load]").forEach(b => b.addEventListener("click", async () => {
+    try {
+      draft = await invoke("load_profile", { name: b.dataset.load });
+      msg = { ok: true, text: `Perfil ${b.dataset.load} carregado. Confira DPI/LEDs/Polling e clique em Aplicar.` };
+    } catch (e) { msg = { ok: false, text: String(e) }; }
+    render();
+  }));
+}
+
+setInterval(() => { if (!busy) refreshDevice(false); }, 2500);
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Janela principal do m721pro",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

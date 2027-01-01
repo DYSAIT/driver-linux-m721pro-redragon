@@ -1,52 +1,56 @@
-# Protocolo proprietário (superfície conhecida)
+# Protocolo proprietario (Holtek 04d9:fc5c / M721-Pro "Lonewolf2")
 
-## O que os descritores provam
+Referencia primaria: [sekhnat/redragon-mouse-linux](https://github.com/sekhnat/redragon-mouse-linux)
+(`models/holtek-04d9-fc5c.toml`, `docs/hardware-checkpoint.md`), verificado no
+mesmo modelo. Implementado em [src-tauri/src/protocol.rs](../src-tauri/src/protocol.rs).
 
-Interface 2 (usuário/vendor) declara:
+## Transporte / frames
 
-- **Feature reports** (leitura e escrita via control EP0 / `HIDIOCGFEATURE` /
-  `HIDIOCSFEATURE`):
-  - ID 2: 15 bytes de payload
-  - ID 3: 63 bytes
-  - ID 4: 255 bytes
-  - ID 5: 1023 bytes
-  - ID 6: 2047 bytes
-- **Input reports** (via EP3 IN interrupt, 8 bytes, intervalo 4 ms):
-  - ID 7: 7 bytes de payload
-  - ID 8: 7 bytes de payload
-- **Input report** ID 1: 2 usages consumer (uint16 LE) + 3 bytes padding.
+Feature reports na interface vendor (usage page `0xFFA0`): ID 2 = 16 B,
+ID 3 = 64 B, ID 4 = 256 B. Layout do frame (report ID no byte 0):
 
-Nada de Output report. Não há HID report de configuração curta de 8 bytes —
-logo DPI/polling/RGB/remap devem morar nos feature reports 2–4 (e os grandes
-5–6 provavelmente guardam perfis/macros ou firmware).
+```text
+byte: 0    1    2        3        4    5 6 7   8..N
+      ID   cmd  addr_lo  addr_hi  len  0 0 0   payload
+```
 
-## Hipótese de trabalho
+- `F5 00` abre sessao; `F5 01` fecha (SEMPRE enviar, mesmo em erro; senao o
+  ponteiro para de reportar).
+- Leitura: enviar frame `F2` com endereco/tamanho (`SET_FEATURE`), esperar
+  ~10 ms, ler resposta com `GET_FEATURE` (payload em offset 8).
+- Escrita: frame `F3` com payload no offset 8.
+- Commit/refresh apos escritas: `{02 F1 02 flag}` para flags `04 01 02 08 10`.
 
-Chip Holtek gaming mouse (família usada por vários clones Redragon).
-Padrões já vistos em periféricos Holtek/Redragon:
+A leitura direta `GET_FEATURE` sem `SET_FEATURE` retorna apenas um frame curto
+de status (contador/uptime), nao os registros.
 
-- Configuração curta trafega em feature report de ~15–64 bytes com
-  `[report_id, cmd/opcode, payload...]`, checksum/soma no final em alguns modelos.
-- Existem comandos de leitura/escrita de perfil, DPI, polling rate, cor/modo
-  de LED e mapeamento de botões.
-- Reports grandes (1024/2048 bytes) são típicos de upload de tabela de
-  macros/perfil ou atualização de firmware.
-- Interface 1 (teclado 6KRO) é usada quando um botão do mouse é remapeado para
-  tecla/atalho ou macro.
+## Mapa de registros (perfil `p` = 0..4)
 
-**Nada disso está confirmado ainda.** É preciso ler os feature reports ao vivo
-(sem escrever) e observar os bytes que mudam quando a configuração muda
-(software oficial, botões DPI, etc.). Ver [06-probing-ao-vivo.md](06-probing-ao-vivo.md).
+| Funcao | Endereco | Layout |
+|---|---|---|
+| Perfil ativo | `0x002C` len 2 | `{perfil, 0}` |
+| Polling | `0x32 + 2p` (p 0..2), `0x38 + 2(p-3)` (p 3..4) len 1 | ms: 1=1000 Hz, 2=500, 4=250, 8=125 |
+| LED | `0x0449 + 8p` len 7 | `R G B mode speed mode2 brightness` |
+| Pagina de perfil | `0x0042, 0x0102, 0x01B2, 0x0262, 0x0312` len 32 | byte 0 = estagio DPI ativo |
+| Estagio DPI | `pagina + 2 + 6s` len 5 | `enabled code_lo code_hi 0 0` |
 
-## Perguntas a responder no probing
+LED: efeito = `(mode, mode2)`; brilho 0..3; velocidade invertida (vendor grava
+`9 - nivel`, 0 quando o efeito nao usa velocidade). Efeitos:
+breathing (1,4), rainbow (1,8), steady/full (1,2), wave (2,0), trace (6,0),
+reactive (7,0), flash (1,0x10), off (0,0).
 
-1. Feature ID 2..6 retornam dados válidos ou stall?
-2. Quais bytes mudam entre leituras consecutivas (campos voláteis vs.
-   configuração persistente)?
-3. Qual report carrega DPI atual / estágios de DPI?
-4. Qual carrega polling rate?
-5. Qual carrega cor/efeito de LED?
-6. Qual carrega mapeamento de botões?
-7. Reports de input 7 e 8: quando disparam? Conteúdo?
-8. Existe comando de troca de perfil / reset para defaults?
-9. Checksum: existe? Onde?
+DPI: tabela de 238 codigos do sensor 0xD07 em
+[src-tauri/src/dpi_table.rs](../src-tauri/src/dpi_table.rs). Defaults de
+fabrica: 1000, 2000, 4000, 8000, 16000 DPI.
+
+## Botoes / macros
+
+Ainda nao decodificados/validados neste firmware (mapeamento 0x82 + 4*slot por
+perfil e registros de macro em 0x478 + 200*slot). Nao escrever nesses registros
+sem validar.
+
+## Observacao do probe (GET_FEATURE puro)
+
+Leitura direta dos IDs 2..6 retornou 8 bytes, ex.: `02 08 f6 61 00 00 fa fa`;
+os bytes 2-3 sobem +8 a cada chamada (contador). Isso e esperado: os registros
+precisam do frame `F2` dentro da sessao `F5`.

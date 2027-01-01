@@ -1,7 +1,9 @@
-# Redragon M721-Pro — documentação de mapeamento
+# Redragon M721-Pro — documentação
 
-Mapeamento realizado em 2026-12-31 no Linux 6.18.70-1-lts, com o mouse
-plugado em `usb-0000:00:14.0-5` (`04d9:fc5c`).
+Mapeamento e aplicativo Linux em Rust (Tauri 2) para configurar o mouse
+Redragon M721-Pro "Lonewolf2" (`04d9:fc5c`, chip Holtek).
+
+Mapeamento realizado em 2026-12-31 no Linux 6.18.70-1-lts.
 
 ## Índice
 
@@ -10,19 +12,35 @@ plugado em `usb-0000:00:14.0-5` (`04d9:fc5c`).
 | [01-hardware-usb.md](01-hardware-usb.md) | Descritor USB, interfaces, endpoints, strings |
 | [02-hid-report-descriptors.md](02-hid-report-descriptors.md) | Descritores de report HID decodificados (3 interfaces) |
 | [03-linux-input-hidraw.md](03-linux-input-hidraw.md) | Nós `/dev/hidraw*`, `/dev/input/event*`, capabilities, driver atual |
-| [04-protocolo-vendor.md](04-protocolo-vendor.md) | Superfície do protocolo proprietário (feature/input reports) + hipóteses |
-| [05-arquitetura-rust-gui.md](05-arquitetura-rust-gui.md) | Plano do driver em Rust e da GUI de configuração |
-| [06-probing-ao-vivo.md](06-probing-ao-vivo.md) | Regra udev e scripts para captura ao vivo (requer root) |
+| [04-protocolo-vendor.md](04-protocolo-vendor.md) | Protocolo proprietário: frames, mapa de registros (DPI, polling, LED) |
+| [05-arquitetura-rust-gui.md](05-arquitetura-rust-gui.md) | Aplicativo Rust/Tauri, comandos, GUI e limitações |
+| [06-probing-ao-vivo.md](06-probing-ao-vivo.md) | Regra udev, como rodar o app e o binário `probe` |
 
-## Resumo rápido
+## O que o app faz hoje
 
-- VID:PID `04d9:fc5c` (Holtek Semiconductor), `bcdDevice` 1.22, Full Speed, 100 mA.
-- 3 interfaces HID:
-  - **IF0** mouse (boot subclass, protocol mouse), EP1 IN 8B @1 ms → `hidraw0` / `event3`.
-  - **IF1** teclado (boot subclass, protocol keyboard), EP2 IN 8B @2 ms → `hidraw1` / `event4`.
-  - **IF2** vendor (subclass 0, protocol 0), EP3 IN 8B @4 ms → `hidraw2` / `event5`, `event6`, `hiddev0`.
-- Todas as interfaces ligadas em `hid-generic`. Nenhum driver específico carregado.
-- Relatórios proprietários no IF2: feature IDs 2 a 6 (15 / 63 / 255 / 1023 / 2047 bytes de payload)
-  e input IDs 7 e 8 (7 bytes de payload cada).
-- Pendente: leitura/análise dos feature reports ao vivo (precisa root). Ver
-  [06-probing-ao-vivo.md](06-probing-ao-vivo.md).
+- Reconhece o mouse (`04d9:fc5c`) e mostra o estado lido do firmware.
+- Configura, por perfil (1–5): **DPI** (5 estágios, slider + número), **polling
+  rate** (125/250/500/1000 Hz) e **LEDs** (8 efeitos, cor, velocidade, brilho).
+- Ativa um perfil no mouse (`Usar perfil no mouse`).
+- Salva/carrega perfis localmente em `~/.config/m721pro/profiles/*.json`.
+- Presets de DPI: FPS (800 DPI) e Geral (1600 DPI), estágios 400/800/1600/3200/6400,
+  polling 1000 Hz.
+- **Botões/macros**: ainda não remapeáveis (mapeamento no firmware não validado).
+
+## Como rodar
+
+```bash
+sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+cargo tauri dev
+```
+
+## Resumo de hardware
+
+- VID:PID `04d9:fc5c`, `bcdDevice` 1.22, Full Speed, 100 mA, 3 interfaces HID:
+  - **IF0** mouse → `hidraw0` / `event3`
+  - **IF1** teclado/macro → `hidraw1` / `event4`
+  - **IF2** vendor (config) → `hidraw2` / `event5`, `event6`, `hiddev0`
+- Todas em `hid-generic`; nenhum driver específico de kernel necessário.
+- Protocolo vendor: feature reports ID 2 (16 B), 3 (64 B), 4 (256 B) na IF2.
+  Referência primária do protocolo: [sekhnat/redragon-mouse-linux](https://github.com/sekhnat/redragon-mouse-linux).

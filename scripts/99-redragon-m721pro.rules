@@ -1,4 +1,4 @@
 # Redragon M721-Pro (Holtek 04d9:fc5c)
-# Permitir acesso de leitura/escrita via hidraw e eventos de input para sessao local.
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc5c", MODE="0660", GROUP="input", TAG+="uaccess"
-SUBSYSTEM=="input", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc5c", MODE="0660", GROUP="input", TAG+="uaccess"
+# Da acesso ao dono local (dyegoalves) ao hidraw e input do mouse.
+KERNEL=="hidraw*", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc5c", MODE="0660", OWNER="dyegoalves", TAG+="uaccess"
+SUBSYSTEM=="input", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc5c", MODE="0660", OWNER="dyegoalves", TAG+="uaccess"
