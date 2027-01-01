@@ -7,6 +7,14 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.2.0-alpha.3] - 2027-01-01
+
+### Alterado
+
+- Fluxo de release: push só depois de autorização explícita do usuário;
+  `/release` pergunta antes e, autorizado, faz o push e publica a release no
+  GitHub na mesma execução.
+
 ## [0.2.0-alpha.2] - 2027-01-01
 
 ### Corrigido
@@ -83,6 +91,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Regra udev para acesso sem root ao hidraw do mouse.
 - Script `scripts/release.sh` para releases SemVer (bump, commit e tag `vX.Y.Z`).
 
+[0.2.0-alpha.3]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.0-alpha.3
 [0.2.0-alpha.2]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.0-alpha.2
 [0.2.0-alpha.1]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.0-alpha.1
 [0.1.2]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.1.2
