@@ -35,6 +35,25 @@ fn main() -> ExitCode {
                 }
             };
         }
+        Some("led") => {
+            let rgb: Vec<u8> = (0..3)
+                .filter_map(|_| args.next()?.parse().ok())
+                .collect();
+            if rgb.len() != 3 {
+                eprintln!("uso: probe <hidraw> led R G B");
+                return ExitCode::FAILURE;
+            }
+            return match led_color([rgb[0], rgb[1], rgb[2]]) {
+                Ok(st) => {
+                    println!("{}", serde_json::to_string_pretty(&st).unwrap());
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("ERRO: {e}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         _ => {}
     }
     let mut failed = false;
@@ -55,6 +74,15 @@ fn main() -> ExitCode {
         }
     }
     if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+}
+
+fn led_color(rgb: [u8; 3]) -> Result<protocol::DeviceState, String> {
+    let st = protocol::read_state()?;
+    let p = st.active_profile as usize;
+    let mut s = st.profiles[p].clone();
+    s.led.color = rgb;
+    protocol::apply_profile(st.active_profile, &s)?;
+    protocol::read_state()
 }
 
 fn stream(path: &Path, secs: u64) -> ExitCode {
