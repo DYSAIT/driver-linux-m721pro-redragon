@@ -7,6 +7,16 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.1.1] - 2027-01-01
+
+### Alterado
+
+- Comando `/release` decide a versão SemVer e executa o fluxo completo de
+  release (CHANGELOG, commit, tag e sincronização das branches).
+- Fluxo de branches documentado em `CLAUDE.md`: implementação sempre em
+  `develop`; `master` só recebe merge de `develop` na release e as duas
+  ficam sincronizadas.
+
 ## [0.1.0] - 2027-01-01
 
 ### Adicionado
@@ -29,4 +39,5 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Regra udev para acesso sem root ao hidraw do mouse.
 - Script `scripts/release.sh` para releases SemVer (bump, commit e tag `vX.Y.Z`).
 
+[0.1.1]: https://github.com/DYSAIT/driver-linux-m721pro-reddrago/releases/tag/v0.1.1
 [0.1.0]: https://github.com/DYSAIT/driver-linux-m721pro-reddrago/releases/tag/v0.1.0
