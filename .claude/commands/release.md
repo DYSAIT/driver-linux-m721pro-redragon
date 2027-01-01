@@ -28,11 +28,13 @@ manual do usuário (CLAUDE.md). O resto é seu.
    - se vazio, gere os itens de `git log v<anterior>..HEAD` agrupados em
      Adicionado/Corrigido/Alterado;
    - adicione o link da tag no rodapé.
-4. Coordene as branches para não haver conflito:
-   - se não estiver em `master`, `git checkout master`;
-   - garanta que `develop` está igual a `master` (`git merge --ff-only develop`
-     ou `git checkout develop && git merge --no-edit master && git checkout master`),
-     resolvendo apenas fast-forward quando possível.
+4. Coordene as branches (implementação vive em `develop`; `master` só recebe
+   merge de `develop` na release):
+   - `git checkout develop`; garanta que todo o trabalho está commitado nela;
+   - `git checkout master && git merge --no-edit develop` (fast-forward quando
+     possível); se houver conflito, pare e informe;
+   - a partir daqui rode a release na `master`, que ao final sincroniza
+     `develop` com `master`.
 5. Commite o changelog (`docs(changelog): vX.Y.Z`) e rode
    `./scripts/release.sh X.Y.Z` — ele bumpa `Cargo.toml`/`tauri.conf.json`,
    commita `chore(release): vX.Y.Z`, cria a tag anotada `vX.Y.Z` e sincroniza

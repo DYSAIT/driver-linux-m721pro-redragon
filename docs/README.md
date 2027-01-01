@@ -73,8 +73,9 @@ git push origin master develop --follow-tags
 
 O script exige working tree limpo, recusa tag existente, atualiza
 `Cargo.toml` e `tauri.conf.json` juntos, sincroniza `develop` com `master`
-(merge) para evitar divergência e não faz push. Para novas features, faça
-merge de `develop` em `master` antes da release.
+(merge) para evitar divergência e não faz push. Implementação é sempre feita
+em `develop`; na release, `develop` é mergeada em `master` antes de rodar o
+script.
 
 Tag atual: `v0.1.0`. Publicar release no GitHub é opcional:
 `gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes`.
