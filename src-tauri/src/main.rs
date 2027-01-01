@@ -104,6 +104,12 @@ fn open_url(url: String) -> Result<(), String> {
 }
 
 fn main() {
+    // GTK3 tenta o KWin via org.kde.kwin.ColorPicker (nome inexistente no Plasma 6),
+    // quebrando o conta-gotas do seletor de cor. O portal expõe Screenshot.PickColor.
+    if std::env::var_os("GTK_USE_PORTAL").is_none() {
+        // ponytail: set_var before GTK/threads init; ok here because main runs single-threaded.
+        unsafe { std::env::set_var("GTK_USE_PORTAL", "1") };
+    }
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             discover,
