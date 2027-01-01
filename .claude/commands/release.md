@@ -9,8 +9,8 @@ Você decide a versão e executa a release inteira sozinho; o usuário só manda
 o comando. Argumento em `$ARGUMENTS` é opcional — se informado
 (`patch|minor|major|X.Y.Z`), use-o; se vazio, analise e escolha.
 
-Regra que NÃO pode ser quebrada: **nunca execute `git push`**. O push é sempre
-manual do usuário (CLAUDE.md). O resto é seu.
+Push só com autorização explícita: **pergunte** antes de `git push` e só rode
+depois do "ok" do usuário. O resto é seu.
 
 ## Passos
 
@@ -44,15 +44,14 @@ manual do usuário (CLAUDE.md). O resto é seu.
    apontando para o commit de release, versões coerentes nos dois arquivos.
 7. Se a tag ainda não existir no remoto
    (`git ls-remote --tags origin refs/tags/vX.Y.Z` vazio):
-   - NÃO faça push;
-   - informe a release pronta e passe o comando único de push:
-     `git push origin master develop --follow-tags`
-   - diga que, depois do push, é só rodar `/release` novamente (sem
-     argumento) ou o `gh release create` abaixo para publicar no GitHub.
+   - pergunte ao usuário se pode rodar
+     `git push origin master develop --follow-tags`;
+   - autorizado: rode o push e siga para o passo 8;
+   - não autorizado: informe a release pronta e o comando de push pendente.
 8. Se a tag já existir no remoto, publique a release no GitHub:
    - extraia a seção `## [X.Y.Z]` do `CHANGELOG.md` (sem o título) para
      `/tmp/release-vX.Y.Z.md`;
    - `gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/release-vX.Y.Z.md --verify-tag`
      (se a release já existir, `gh release edit vX.Y.Z --notes-file ...`).
 9. Responda curto: versão escolhida e por quê, tag/commits, branches
-   sincronizadas, link da release ou o comando de push pendente.
+   sincronizadas, link da release ou push pendente de autorização.
