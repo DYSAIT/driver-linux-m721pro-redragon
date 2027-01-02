@@ -65,6 +65,8 @@ mkdir -p "$asset_dir"
 cp src-tauri/target/release/m721pro "$asset_dir/"
 cp src-tauri/icons/icon.png "$asset_dir/m721pro.png"
 cp scripts/99-redragon-m721pro.rules "$asset_dir/"
+cp install.sh "$asset_dir/"
+chmod +x "$asset_dir/install.sh"
 printf '[Desktop Entry]\nType=Application\nName=Redragon M721-Pro\nComment=Configurador Redragon M721-Pro\nExec=m721pro\nIcon=m721pro\nTerminal=false\nCategories=Utility;Settings;\nStartupNotify=true\n' > "$asset_dir/m721pro.desktop"
 tar -C /tmp -czf "$asset_tar" "m721pro-v$next-linux-x86_64"
 sha=$(sha256sum "$asset_tar" | cut -d' ' -f1)
