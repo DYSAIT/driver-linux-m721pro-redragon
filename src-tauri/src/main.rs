@@ -29,6 +29,11 @@ fn control_info() -> ControlInfo {
 }
 
 #[tauri::command]
+fn app_version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+#[tauri::command]
 async fn read_state() -> Result<DeviceState, String> {
     blocking(protocol::read_state).await?
 }
@@ -114,6 +119,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             discover,
             control_info,
+            app_version,
             read_state,
             read_active,
             apply_profile,

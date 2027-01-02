@@ -10,3 +10,7 @@
   explícita do usuário na release.
 - Commit somente com autorização explícita do usuário, mostrando preview.
 - Release: comando `/release` (`.claude/commands/release.md`) + `scripts/release.sh`.
+- **Toda release atualiza a versão do app**: `scripts/release.sh` bumpa
+  `src-tauri/Cargo.toml` e `src-tauri/tauri.conf.json`; a UI lê via comando
+  `app_version` (`env!("CARGO_PKG_VERSION")`) e exibe no modal de informações.
+  Nunca taguear release com a versão anterior.
