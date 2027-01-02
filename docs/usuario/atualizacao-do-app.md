@@ -35,11 +35,11 @@ como foram instalados pelo `install.sh`. Se o binário foi instalado em
    **i** do cabeçalho.
 3. Ao clicar em **i**, o modal de informações mostra a faixa
    **"Nova versão vX.Y.Z disponível"**.
-4. O botão da faixa depende da release:
-   - **Atualizar e reiniciar** — há tarball `m721pro-v*-linux-x86_64.tar.gz`
-     com sha256 informado pela API do GitHub;
-   - **Baixar** — abre a página da release no navegador (fallback quando o
-     tarball ou o sha256 não estão disponíveis).
+4. O aviso só aparece quando a release tem o tarball
+   `m721pro-v*-linux-x86_64.tar.gz` com `sha256` informado pela API do
+   GitHub. Sem isso, o app não mostra aviso nem botão — o único botão é
+   **Atualizar e reiniciar** (não existe mais o "Baixar" que abria a página
+   da release).
 5. Em **Atualizar e reiniciar**, o app:
    - baixa o tarball da release;
    - confere o **sha256** antes de usar o arquivo;
@@ -62,7 +62,7 @@ fechado nem alterado nesse caso.
 ## Segurança e rede
 
 - A consulta de versão é pública, sem login e sem enviar dados do usuário;
-  é feita uma vez ao abrir o app.
+  é feita ao abrir o app e novamente ao abrir o modal **i**.
 - O download só é aceito de URLs
   `https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/download/`.
 - O `sha256` do tarball é validado antes de extrair e substituir o binário.
@@ -77,4 +77,7 @@ fechado nem alterado nesse caso.
   do sistema ou AppImage.
 - Teste a rede e tente abrir o app novamente mais tarde (pode ser rate limit
   ou GitHub fora do ar).
+- Se a release mais nova ainda não tem o tarball anexado, o aviso não aparece
+  até que o asset esteja disponível; abra o modal **i** para reconsultar sem
+  precisar reiniciar o app.
 - Veja também [Solução de problemas](troubleshooting.md#atualizar-e-reiniciar-falhou).
