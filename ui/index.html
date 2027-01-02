@@ -336,7 +336,7 @@
   <div id="updateBanner" class="update-banner" role="status" hidden>
     <span>Nova versão <strong id="updateVersion"></strong> disponível</span>
     <div class="spacer"></div>
-    <button id="updateBtn" class="primary">Baixar</button>
+    <button id="updateBtn" class="primary">Atualizar e reiniciar</button>
   </div>
   <div class="spec-grid">
     <div class="spec"><span>Perfis</span><strong>5 onboard</strong></div>
@@ -440,14 +440,14 @@ async function init() {
     info = await invoke("control_info");
     saved = await invoke("list_profiles");
     ledModes = await invoke("list_led_modes");
-    const version = await invoke("app_version");
-    $("#appVersion").textContent = "v" + version;
-    checkUpdate(version);
+    appVersion = await invoke("app_version");
+    $("#appVersion").textContent = "v" + appVersion;
+    checkUpdate(appVersion);
   } catch (e) { console.error(e); }
   await refreshDevice(true);
 }
 
-let updateUrl = null;
+let appVersion = null;
 let updateInstall = null;
 
 function semverNewer(latest, current) {
@@ -467,14 +467,11 @@ async function checkUpdate(current) {
     if (!resp.ok) return;
     const rel = await resp.json();
     if (!rel || !rel.tag_name || !semverNewer(rel.tag_name, current)) return;
-    updateUrl = rel.html_url || "https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/latest";
     const asset = (rel.assets || []).find((a) => /^m721pro-v.*-linux-x86_64\.tar\.gz$/.test(a.name));
-    updateInstall = asset && asset.digest && asset.digest.startsWith("sha256:")
-      ? { url: asset.browser_download_url, sha: asset.digest.slice(7) }
-      : null;
+    if (!asset || !asset.digest || !asset.digest.startsWith("sha256:")) return;
+    updateInstall = { url: asset.browser_download_url, sha: asset.digest.slice(7) };
     $("#updateVersion").textContent = rel.tag_name;
-    const btn = $("#updateBtn");
-    btn.textContent = updateInstall ? "Atualizar e reiniciar" : "Baixar";
+    $("#updateBtn").textContent = "Atualizar e reiniciar";
     $("#infoBadge").hidden = false;
     $("#updateBanner").hidden = false;
   } catch { /* sem rede / rate limit: ignora */ }
@@ -983,22 +980,22 @@ setInterval(async () => {
 }, 1000);
 document.addEventListener("pointerdown", () => document.body.classList.add("using-mouse"), true);
 document.addEventListener("keydown", () => document.body.classList.remove("using-mouse"), true);
-$("#infoBtn").addEventListener("click", () => $("#infoModal").showModal());
+$("#infoBtn").addEventListener("click", () => {
+  $("#infoModal").showModal();
+  if (appVersion) checkUpdate(appVersion);
+});
 $("#updateBtn").addEventListener("click", async () => {
+  if (!updateInstall) return;
   const btn = $("#updateBtn");
-  if (updateInstall) {
-    btn.disabled = true;
-    btn.textContent = "Atualizando...";
-    try {
-      await invoke("install_binary_update", { url: updateInstall.url, sha256: updateInstall.sha });
-    } catch (e) {
-      btn.disabled = false;
-      btn.textContent = "Atualizar e reiniciar";
-      const label = $("#updateBanner span");
-      if (label) label.textContent = "Falha ao atualizar: " + String(e);
-    }
-  } else if (updateUrl) {
-    invoke("open_url", { url: updateUrl }).catch((err) => console.error(err));
+  btn.disabled = true;
+  btn.textContent = "Atualizando...";
+  try {
+    await invoke("install_binary_update", { url: updateInstall.url, sha256: updateInstall.sha });
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "Atualizar e reiniciar";
+    const label = $("#updateBanner span");
+    if (label) label.textContent = "Falha ao atualizar: " + String(e);
   }
 });
 $("#infoClose").addEventListener("click", () => $("#infoModal").close());
