@@ -51,6 +51,23 @@ if [ -f packaging/arch/PKGBUILD ]; then
   sed -i "s/^pkgver=.*/pkgver=$next/" packaging/arch/PKGBUILD
   files+=(packaging/arch/PKGBUILD)
 fi
+
+# tarball do asset (usado pelo PKGBUILD; sha256 entra no PKGBUILD antes do commit)
+asset_dir="/tmp/m721pro-v$next-linux-x86_64"
+asset_tar="/tmp/m721pro-v$next-linux-x86_64.tar.gz"
+cargo build --release --manifest-path src-tauri/Cargo.toml
+rm -rf "$asset_dir"
+mkdir -p "$asset_dir"
+cp src-tauri/target/release/m721pro "$asset_dir/"
+cp src-tauri/icons/icon.png "$asset_dir/m721pro.png"
+cp scripts/99-redragon-m721pro.rules "$asset_dir/"
+printf '[Desktop Entry]\nType=Application\nName=Redragon M721-Pro\nComment=Configurador Redragon M721-Pro\nExec=m721pro\nIcon=m721pro\nTerminal=false\nCategories=Utility;Settings;\nStartupNotify=true\n' > "$asset_dir/m721pro.desktop"
+tar -C /tmp -czf "$asset_tar" "m721pro-v$next-linux-x86_64"
+sha=$(sha256sum "$asset_tar" | cut -d' ' -f1)
+if [ -f packaging/arch/PKGBUILD ]; then
+  sed -i "s/^sha256sums=('[0-9a-f]*'/sha256sums=('$sha'/" packaging/arch/PKGBUILD
+fi
+
 git add "${files[@]}"
 git commit -m "chore(release): v$next"
 git tag -a "v$next" -m "release v$next"
@@ -64,4 +81,6 @@ else
   git branch develop master
 fi
 
-echo "v$next criada e develop sincronizada. Push manual: git push origin master develop --follow-tags"
+echo "v$next criada e develop sincronizada."
+echo "Asset para anexar: $asset_tar (sha256 $sha)"
+echo "Push manual: git push origin master develop --follow-tags"

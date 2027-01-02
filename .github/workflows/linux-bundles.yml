@@ -38,22 +38,11 @@ jobs:
       - name: Build rpm + AppImage
         run: cargo tauri build --bundles rpm,appimage --config '{"bundle":{"active":true}}'
 
-      - name: Package tar.gz
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
-          dir="m721pro-v${version}-linux-x86_64"
-          mkdir -p "dist/${dir}"
-          cp src-tauri/target/release/m721pro "dist/${dir}/"
-          cp src-tauri/icons/icon.png "dist/${dir}/m721pro.png"
-          cp scripts/99-redragon-m721pro.rules "dist/${dir}/"
-          printf '[Desktop Entry]\nType=Application\nName=Redragon M721-Pro\nComment=Configurador Redragon M721-Pro\nExec=m721pro\nIcon=m721pro\nTerminal=false\nCategories=Utility;Settings;\nStartupNotify=true\n' > "dist/${dir}/m721pro.desktop"
-          tar -C dist -czf "dist/${dir}.tar.gz" "${dir}"
-
       - name: Upload to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          files=$(find src-tauri/target/release/bundle dist -type f \( -name '*.rpm' -o -name '*.AppImage' -o -name '*.tar.gz' \))
+          files=$(find src-tauri/target/release/bundle -type f \( -name '*.rpm' -o -name '*.AppImage' \))
           echo "$files"
           gh release upload "$TAG" $files --clobber
