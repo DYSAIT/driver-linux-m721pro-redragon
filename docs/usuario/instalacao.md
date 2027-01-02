@@ -33,7 +33,7 @@ sudo pacman -U m721pro-<versao>-1-x86_64.pkg.tar.zst
 ```
 
 Inclui binário em `/usr/bin/m721pro`, ícone, entrada no menu e regra udev em
-`/usr/lib/udev/rules.d/99-redragon-m721pro.rules` (`TAG+="uaccess"`).
+`/usr/lib/udev/rules.d/70-redragon-m721pro.rules` (`TAG+="uaccess"`).
 Dependências: `gtk3`, `webkit2gtk-4.1`, `libsoup3`, `xdg-utils`,
 `hicolor-icon-theme`.
 

@@ -29,7 +29,7 @@ locais.
 
 ```bash
 # acesso ao hidraw sem root
-sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
+sudo cp scripts/70-redragon-m721pro.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 
 # app

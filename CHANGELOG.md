@@ -5,6 +5,19 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- Regra udev renomeada de `99-` para `70-redragon-m721pro.rules` (a tag
+  `uaccess` é processada por `70-uaccess.rules`/`73-seat-late.rules`); o
+  `install.sh` remove a regra antiga `99-`.
+- Regra udev libera apenas o hidraw; removida a linha `SUBSYSTEM=="input"`.
+- Opção de sincronização de cor desligada também é respeitada ao ler o estado
+  (`loadState`) e ao ativar perfil (`activateProfile`).
+- Aplicar perfil com estágio 1 ativo grava a cor em `stage_colors.json`, para
+  preset não perder a cor na próxima leitura.
+
 ## [0.3.3] - 2027-01-02
 
 ### Corrigido

@@ -27,7 +27,7 @@ ui/
   index.html                 GUI completa (HTML + CSS + JS inline, tema escuro)
   logo.png, mousetop.png     imagens da interface
 scripts/
-  99-redragon-m721pro.rules  udev: hidraw/input do 04d9:fc5c via TAG uaccess
+  70-redragon-m721pro.rules  udev: so hidraw do 04d9:fc5c via TAG uaccess
    release.sh                 bump SemVer, commit e tag anotada
 docs/
   index.md                   home do site (MkDocs)
@@ -174,7 +174,10 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
   leituras HID) e só chama `apply_stage_color()`/`read_state()` quando o
   perfil/estágio/LED ativo diverge do estado conhecido. Se o LED divergir da
   cor esperada do estágio e a sincronização estiver ligada
-  (`localStorage["m721SyncColor"]`), reaplica a cor. Se o draft tem edições não aplicadas,
+  (`localStorage["m721SyncColor"]`), reaplica a cor. `loadState` e
+  `activateProfile` só chamam `apply_stage_color` com a sincronização ligada;
+  aplicar perfil com estágio 1 ativo e cor diferente grava `stage_colors.json`
+  (`rememberStage1`), para o preset não perder a cor na próxima leitura. Se o draft tem edições não aplicadas,
   o draft é preservado e só os indicadores do dispositivo atualizam. Se o
   usuário estava vendo o perfil ativo e o mouse trocou de perfil, o editor
   segue o novo perfil ativo (quando não há draft sujo).

@@ -2,11 +2,13 @@
 
 ## 1. Regra udev (acesso sem root)
 
-`scripts/99-redragon-m721pro.rules` dá `MODE=0660` e `TAG+="uaccess"` ao
-hidraw/input do `04d9:fc5c` (acesso liberado ao usuário da sessão local):
+`scripts/70-redragon-m721pro.rules` dá `MODE=0660` e `TAG+="uaccess"` só ao
+hidraw do `04d9:fc5c` (acesso liberado ao usuário da sessão local). O número
+70 é anterior ao `70-uaccess.rules`/`73-seat-late.rules`, que processam a tag
+`uaccess`; regra com número maior chega tarde:
 
 ```bash
-sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
+sudo cp scripts/70-redragon-m721pro.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
