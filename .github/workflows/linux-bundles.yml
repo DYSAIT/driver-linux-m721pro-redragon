@@ -35,14 +35,14 @@ jobs:
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version '^2' --locked
 
-      - name: Build rpm + AppImage
-        run: cargo tauri build --bundles rpm,appimage --config '{"bundle":{"active":true}}'
+      - name: Build deb + rpm + AppImage
+        run: cargo tauri build --bundles deb,rpm,appimage --config '{"bundle":{"active":true}}'
 
       - name: Upload to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
-          files=$(find src-tauri/target/release/bundle -type f \( -name '*.rpm' -o -name '*.AppImage' \))
+          files=$(find src-tauri/target/release/bundle -type f \( -name '*.deb' -o -name '*.rpm' -o -name 'm721pro*.AppImage' \))
           echo "$files"
           gh release upload "$TAG" $files --clobber
