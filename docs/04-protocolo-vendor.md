@@ -2,7 +2,7 @@
 
 Referencia primaria: [sekhnat/redragon-mouse-linux](https://github.com/sekhnat/redragon-mouse-linux)
 (`models/holtek-04d9-fc5c.toml`, `docs/hardware-checkpoint.md`), verificado no
-mesmo modelo. Implementado em [src-tauri/src/protocol.rs](../src-tauri/src/protocol.rs).
+mesmo modelo. Implementado em [src-tauri/src/protocol.rs](https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/master/src-tauri/src/protocol.rs).
 
 ## Transporte / frames
 
@@ -40,7 +40,7 @@ breathing (1,4), rainbow (1,8), steady/full (1,2), wave (2,0), trace (6,0),
 reactive (7,0), flash (1,0x10), off (0,0).
 
 DPI: tabela de 238 codigos do sensor 0xD07 em
-[src-tauri/src/dpi_table.rs](../src-tauri/src/dpi_table.rs). Defaults de
+[src-tauri/src/dpi_table.rs](https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/master/src-tauri/src/dpi_table.rs). Defaults de
 fabrica: 1000, 2000, 4000, 8000, 16000 DPI.
 
 ## Cores de estágio de DPI

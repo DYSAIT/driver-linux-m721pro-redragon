@@ -1,3 +1,6 @@
 /graft/
 target/
 src-tauri/gen/
+/site/
+__pycache__/
+*.pyc

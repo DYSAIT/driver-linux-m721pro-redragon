@@ -7,6 +7,31 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Nova interface seguindo os mocks de `docs/mkp/`: tema escuro com tokens do
+  design system, 5 abas com ícones SVG inline, card de telemetria por aba,
+  galeria de efeitos LED, cartões de polling com latência, presets com caminho
+  do arquivo e lista de botões com função (somente leitura).
+- Modal de informações compacto com especificações, achados de hardware do
+  mapeamento, protocolo, referências externas, código-fonte e licença.
+- `LICENSE` (MIT) e metadado `license = "MIT"` no `Cargo.toml`.
+- Site de documentação em MkDocs com tema claro/escuro, home, busca, TOC,
+  copiar código, `llms.txt`, lightbox das capturas e deploy em GitHub Pages.
+- Capturas de tela renomeadas e documentadas em `docs/screenshots/`.
+
+### Alterado
+
+- Mensagens de status/aplicação agora aparecem em `<dialog>` centralizado e
+  fecham automaticamente após 3 s.
+- `docs/overview.md` reescrita focada no produto: recursos, telas, uso,
+  requisitos, arquivos locais e licença.
+- `docs/ds.md` atualizado com os componentes reais implementados em
+  `ui/index.html`.
+- `docs/05-arquitetura-rust-gui.md` atualizado com a nova UI, responsividade e
+  estrutura de documentação.
+- Links de protocolo em `docs/04-protocolo-vendor.md` apontando para o GitHub.
+
 ## [0.2.0-alpha.3] - 2027-01-01
 
 ### Alterado

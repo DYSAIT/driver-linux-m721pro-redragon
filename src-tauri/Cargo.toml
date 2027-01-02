@@ -2,6 +2,7 @@
 name = "m721pro"
 version = "0.2.0-alpha.3"
 edition = "2024"
+license = "MIT"
 default-run = "m721pro"
 
 [build-dependencies]

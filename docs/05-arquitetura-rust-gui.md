@@ -13,7 +13,7 @@
 
 ```text
 src-tauri/
-  Cargo.toml                 default-run = "m721pro"
+  Cargo.toml                 default-run = "m721pro"; license = "MIT"
   tauri.conf.json            frontendDist = ../ui; janela 1200x820 central (min 420x520); bundle.icon
   capabilities/default.json  core:default
   icons/icon.png             icone do app (128x128) usado no titulo/dock e modal
@@ -24,12 +24,26 @@ src-tauri/
   src/protocol.rs            protocolo Holtek (sessao F5, read F2, write F3, commit F1)
   src/bin/probe.rs           CLI de diagnostico (raw / state / stream)
 ui/
-  index.html                 GUI (tema preto/vermelho estilo software Redragon)
+  index.html                 GUI completa (HTML + CSS + JS inline, tema escuro)
   logo.png, mousetop.png     imagens da interface
 scripts/
   99-redragon-m721pro.rules  udev: hidraw/input do 04d9:fc5c para OWNER dyegoalves
+   release.sh                 bump SemVer, commit e tag anotada
 docs/
-  01..06                     hardware, HID, input, protocolo, arquitetura, probing
+  index.md                   home do site (MkDocs)
+  overview.md                visao geral do produto, uso e capturas
+  01..06*.md                 hardware, HID, input, protocolo, arquitetura, probing
+  ds.md                      design system e componentes reais da UI
+  analise.md                 analise tecnica do estado atual
+  07-site-documentacao.md    configuracao e publicacao do site MkDocs
+  stylesheets/, javascripts/ tema e interacoes do site
+  screenshots/               capturas da UI e do modal (tela-*.png, modal-*.png)
+  mkp/                       referencias visuais (fora do build do site)
+mkdocs.yml                   configuracao do site de documentacao
+requirements-docs.txt        versao fixada do MkDocs
+hooks/llms.py                gera llms.txt e llms-full.txt no build
+.github/workflows/pages.yml  build strict e deploy no GitHub Pages
+LICENSE                      MIT License
 ```
 
 ## Comandos Tauri (`src-tauri/src/main.rs`)
@@ -86,40 +100,52 @@ Detalhes em [04-protocolo-vendor.md](04-protocolo-vendor.md).
 
 ## GUI atual (`ui/index.html`)
 
-Estilo preto/vermelho inspirado no software Redragon Cobra, preenchendo a
-janela (max-width 1500px, altura flexível):
+Tema escuro com tokens de `docs/mkp/` e `docs/ds.md` (fundo `#0D0E11`,
+superfícies `#16181D`/`#1C1F26`, acento `#E4293E`, fonte Instrument Sans),
+layout em duas colunas (max-width 1200px, altura flexível). Capturas em
+`docs/screenshots/`.
 
-- Header: "M721-PRO / GAMING MOUSE" centralizado (sem imagem de logo; ícone
-  fica na barra de título/dock), botão `i` (modal de informações) e status
-  conectado/desconectado à direita (posicionado absoluto para não deslocar o
-  título).
-- Abas: **DPI · LEDs · POLLING · PRESETS · BOTÕES**.
-- Lateral: `mousetop.png` com marcadores numerados e nomes (1 Left click,
-  2 Right click, 3 Middle, 4 Forward, 5 Backward, 6 Fire, 7 DPI +, 8 DPI -,
-  9 LED mode).
-- **DPI**: presets FPS (800) / Geral (1600) aplicam na hora; 5 estágios com
-  switch liga/desliga, slider + campo numérico sincronizados (valor fora da
-  grade ajusta para o DPI suportado mais próximo), botão "Atual". Estágio 1
-  mostra color picker da cor personalizada e label "Estágio 1 · personalizado";
-  estágios 2–5 mostram swatch fixo. Trocar o estágio ativo (aqui ou no botão
-  físico) regrava a cor do estágio no LED do perfil.
-- **LEDs**: tiles de efeito, modos personalizados (swatch + nome; selecionar
-  aplica ao draft e edições no LED atualizam o modo selecionado), salvar modo
-  atual por nome, cor (desabilitada em efeitos sem cor), velocidade 0–8
-  (desabilitada sem velocidade), brilho 0–3 segmentado. Escolher cor com o
+- Header: ícone do mouse, "M721-PRO / GAMING MOUSE" + "Redragon Hardware
+  Utility", pill "Conectado" com bolinha de status e botão `i` (modal de
+  informações).
+- Abas em container: **DPI · LEDs · Polling · Presets · Botões**, com ícones
+  SVG inline.
+- Card esquerdo "Mapeamento de Botões": badge `USB · NHz`, `mousetop.png` com
+  marcadores numerados e nomes (1 Left click, 2 Right click, 3 Middle,
+  4 Forward, 5 Backward, 6 Fire, 7 DPI +, 8 DPI -, 9 LED mode) e telemetria
+  por aba: DPI atual / Modo LED atual / Taxa atual / Presets locais /
+  Controles.
+- **DPI**: presets FPS (800) / Geral (1600) aplicam na hora; 5 estágios em
+  linhas com switch, dot de cor (estágio 1 = color picker "Personalizado";
+  2–5 fixos azul/verde/roxo/amarelo), slider + campo numérico sincronizados
+  (valor fora da grade ajusta para o DPI suportado mais próximo), botão
+  "Atual" e caixa de nota. Trocar o estágio ativo (aqui ou no botão físico)
+  regrava a cor do estágio no LED do perfil.
+- **LEDs**: grid 4×2 de efeitos com ícones; card "Personalizado" com chips de
+  modos salvos (swatch + nome; selecionar aplica ao draft e edições no LED
+  atualizam o modo selecionado) e salvar modo atual por nome; card de
+  controles com cor (desabilitada em efeitos sem cor), velocidade 0–8
+  (desabilitada sem velocidade) e brilho 0–3 segmentado. Escolher cor com o
   estágio 1 ativo no perfil ativo também salva a cor personalizada do estágio 1.
-- **Polling**: cartões 125/250/500/1000 Hz.
-- **Presets**: salvar o perfil editado como preset com nome, listar,
-  **Atualizar** (sobrescreve um preset com o perfil atual), carregar para a
-  tela.
-- **Botões**: lista dos 9 botões físicos; remapeamento pendente.
-- Barra de perfis do mouse 1–5 (bolinha verde = ativo no mouse; tooltip
-  indica o slot no hardware) e rodapé com
-  **Ler do mouse · Usar perfil no mouse · Aplicar**.
-- Modal de informações (`<dialog id="infoModal">`, aberto pelo botão `i` do
-  header): identificação USB, 3 interfaces HID, protocolo/firmware, referências
-  clicáveis (abrem via comando `open_url`/`xdg-open`) e docs locais. Fecha por
-  "Fechar", Esc ou clique no backdrop.
+- **Polling**: 4 cartões (125/250/500/1000 Hz) com latência (`Hz · N ms`) e
+  nota de rodapé.
+- **Presets**: salvar o perfil editado como preset com nome; lista com ícone,
+  nome e caminho `~/.config/m721pro/profiles/<nome>.json`, ações **Atualizar**
+  (sobrescreve com o perfil atual) e **Carregar**; nota de rodapé.
+- **Botões**: grid 2 colunas com os 9 botões físicos numerados e descrição
+  (Padrão, Scroll, Lateral, Disparo rápido, Avançar DPI, Voltar DPI, Alternar
+  efeito), badge "Somente leitura"; remapeamento pendente.
+- Dock inferior: perfis do mouse 1–5 (bolinha verde = ativo no mouse; tooltip
+  indica o slot no hardware) e ações **Ler do mouse · Usar perfil no mouse ·
+  Aplicar**.
+- Modal de informações (`<dialog id="infoModal">`, aberto pelo botão `i`):
+  resumo compacto com specs, achados de hardware do mapeamento (ID USB,
+  interfaces HID, protocolo, mapeamento), controle via `hidraw`/regra udev,
+  limitação de remapeamento, referências externas clicáveis (abrem via
+  `open_url`/`xdg-open`), link do código-fonte e `MIT License`. Fecha por
+  `✕`, Esc ou clique no backdrop. Inclui link do repositório e da `MIT License`.
+- Mensagens de status/aplicação aparecem como `<dialog>` centralizado e
+  fecham automaticamente após 3 s.
 - Auto-refresh de 1 s (`setInterval`), pausado quando `busy`, `polling`,
   `document.hidden` ou draft sujo (`isDirty`). A cada ciclo: `discover()` a
   cada 5 s ou quando desconectado; `syncFromMouse()` usa `read_active()` (3
@@ -134,20 +160,26 @@ janela (max-width 1500px, altura flexível):
   leitura), `led_modes.json` (modos de LED personalizados). Na primeira
   execução sem `stage_colors.json`, a UI usa a cor LED atual do perfil ativo
   como cor do estágio 1 e salva.
-- Tema preto/vermelho; assets `ui/` embutidos no binário pelo Tauri (rebuild
-  necessário após editar `ui/index.html` ou `tauri.conf.json`).
+- Fontes de UI: `Wix Madefor Display` (títulos e valores), `Instrument Sans`
+  (corpo/controles) e `Spline Sans Mono` (números tabulares), com fallbacks
+  do sistema; ícones são SVG inline no mapa `ICONS`.
+- Assets `ui/` embutidos no binário pelo Tauri (rebuild necessário após editar
+  `ui/index.html` ou `tauri.conf.json`).
 - Ícone/janela Linux: `bundle.icon: ["icons/icon.png"]` no `tauri.conf.json`;
   no Wayland o `app_id` é `m721pro` (não o identifier Tauri), então o desktop
   entry `~/.local/share/applications/m721pro.desktop` (`Icon=m721pro`) e o
   ícone `~/.local/share/icons/hicolor/128x128/apps/m721pro.png` fazem a dock
   do KDE casar o ícone do dragão.
-- Botões com tamanho padronizado via tokens CSS no `:root`
-  (`--btn-h: 34px`, `--btn-px: 14px`, `--btn-fs: 12.5px`): todos herdam
-  altura/padding/fonte de `button`; variantes (`.tabs`, `.presets`,
-  `.current-btn`, `.effect`, `.seg`, `.profile-row`, `.rate`) só ajustam o
-  que é específico (ex.: `.rate` = tile fixo 64px, `.current-btn` =
-  `--btn-h - 6px`). Em `max-height: 740px`, `--btn-h` vira 30px e os
-  demais derivam.
+- Botões herdam estilo base único (`button`: altura 34px, padding 14px, raio
+  6px, fonte 12px) e variantes ajustam apenas o específico: `.primary`
+  (vermelho), `.info-btn`, `.tabs button`, `.current-btn`, `.presets button`,
+  `.effect`, `.seg button`, `.rate`, `.profile-row button`,
+  `.footer-actions button`.
+- Responsividade: `max-width: 900px` empilha o layout e oculta o card do mouse;
+  `max-height: 760px` compacta paddings/gaps; `max-width: 600px` reduz abas,
+  taxas e lista de botões; `max-width: 380px` deixa as abas em 2 colunas.
+- Site de documentação em MkDocs: ver
+  [07-site-documentacao.md](07-site-documentacao.md).
 
 ## Limitações / próximos passos
 

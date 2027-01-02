@@ -1,0 +1,54 @@
+site_name: M721-Pro
+site_description: Aplicativo Linux em Rust (Tauri 2) para configurar o mouse Redragon M721-Pro "Lonewolf2" (04d9:fc5c, chip Holtek).
+site_url: https://dysait.github.io/driver-linux-m721pro-redragon/
+repo_url: https://github.com/DYSAIT/driver-linux-m721pro-redragon
+repo_name: DYSAIT/driver-linux-m721pro-redragon
+edit_uri: edit/develop/docs/
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+hooks:
+  - hooks/llms.py
+exclude_docs: |
+  mkp/
+
+theme:
+  name: readthedocs
+  logo: assets/logo.png
+  navigation_depth: 2
+  collapse_navigation: false
+  sticky_navigation: true
+  include_homepage_in_sidebar: true
+  titles_only: true
+
+nav:
+  - Início: index.md
+  - Documentação:
+      - Visão geral: overview.md
+      - Hardware USB: 01-hardware-usb.md
+      - Descritores HID: 02-hid-report-descriptors.md
+      - Linux input / hidraw: 03-linux-input-hidraw.md
+      - Protocolo vendor: 04-protocolo-vendor.md
+      - Arquitetura Rust / GUI: 05-arquitetura-rust-gui.md
+      - Probing ao vivo: 06-probing-ao-vivo.md
+      - Análise do projeto: analise.md
+  - Interface:
+      - Design system: ds.md
+  - Projeto:
+      - Site de documentação: 07-site-documentacao.md
+      - GitHub: https://github.com/DYSAIT/driver-linux-m721pro-redragon
+      - LICENSE (MIT): https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/master/LICENSE
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/extra.js
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
