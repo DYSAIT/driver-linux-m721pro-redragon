@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.2.10] - 2027-01-02
+
+### Alterado
+
+- `.gitignore` ignora artefatos de build do `makepkg` (pacote Arch).
+
 ## [0.2.9] - 2027-01-02
 
 ### Adicionado
@@ -225,6 +231,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Regra udev para acesso sem root ao hidraw do mouse.
 - Script `scripts/release.sh` para releases SemVer (bump, commit e tag `vX.Y.Z`).
 
+[0.2.10]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.10
 [0.2.9]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.9
 [0.2.8]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.8
 [0.2.7]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.7
