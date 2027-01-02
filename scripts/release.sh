@@ -46,8 +46,12 @@ fi
 sed -i "0,/^version = \".*\"/s//version = \"$next\"/" src-tauri/Cargo.toml
 sed -i "s/\"version\": \"$cur\"/\"version\": \"$next\"/" src-tauri/tauri.conf.json
 sed -i "/^name = \"m721pro\"$/{n;s/^version = \".*\"/version = \"$next\"/}" src-tauri/Cargo.lock
-
-git add src-tauri/Cargo.toml src-tauri/tauri.conf.json src-tauri/Cargo.lock
+files=(src-tauri/Cargo.toml src-tauri/tauri.conf.json src-tauri/Cargo.lock)
+if [ -f packaging/arch/PKGBUILD ]; then
+  sed -i "s/^pkgver=.*/pkgver=$next/" packaging/arch/PKGBUILD
+  files+=(packaging/arch/PKGBUILD)
+fi
+git add "${files[@]}"
 git commit -m "chore(release): v$next"
 git tag -a "v$next" -m "release v$next"
 
