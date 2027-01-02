@@ -33,14 +33,17 @@
   .brand-copy > span { color: var(--muted); font-size: 12px; line-height: 18px; }
   .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .status-pill { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .info-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer; transition: .12s ease-out; }
+  .info-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); cursor: pointer; transition: .12s ease-out; }
   .info-btn svg { width: 16px; height: 16px; display: block; }
   .info-btn:hover { color: var(--text); background: var(--surface-high); border-color: var(--border); }
+  .info-badge { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel-2); }
+  .info-badge[hidden] { display: none; }
   .info-btn:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .update-banner { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius); background: var(--surface-high); border: 1px solid var(--accent); font-size: 12px; color: var(--text); }
+  .update-banner { display: flex; align-items: center; gap: 8px; padding: 7px 10px; margin-bottom: 12px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
   .update-banner[hidden] { display: none; }
+  .update-banner strong { color: var(--text); }
   .update-banner .spacer { flex: 1; }
-  .update-banner button { height: 28px; padding: 0 10px; }
+  .update-banner button { height: 26px; padding: 0 9px; font-size: 11px; }
   body.using-mouse :focus-visible, body.using-mouse .switch input:focus-visible + span { outline: none; }
   dialog.info-modal { max-width: 560px; width: calc(100% - 32px); max-height: 88vh; overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
   dialog.info-modal::backdrop { background: rgba(0,0,0,.65); }
@@ -318,14 +321,8 @@
   <header>
     <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l3 5v8a7 7 0 0 1-14 0V8l3-5Z"/><path d="M12 3v7M9 10h6"/></svg></div>
     <div class="brand-copy"><div class="brand-line"><strong>M721-PRO</strong><small>GAMING MOUSE</small></div><span>Redragon Hardware Utility</span></div>
-    <div class="status"><span class="status-pill"><span id="dot" class="dot"></span><span id="status" aria-live="polite">verificando...</span></span><button id="infoBtn" class="info-btn" title="Sobre o hardware e referências" aria-label="Informações do hardware e referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg></button></div>
+    <div class="status"><span class="status-pill"><span id="dot" class="dot"></span><span id="status" aria-live="polite">verificando...</span></span><button id="infoBtn" class="info-btn" title="Sobre o hardware e referências" aria-label="Informações do hardware e referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg><span id="infoBadge" class="info-badge" title="Atualização disponível" hidden></span></button></div>
   </header>
-  <div id="updateBanner" class="update-banner" role="status" hidden>
-    <span>Nova versão <strong id="updateVersion"></strong> disponível.</span>
-    <div class="spacer"></div>
-    <button id="updateBtn" class="primary">Baixar</button>
-    <button id="updateClose" aria-label="Dispensar aviso">✕</button>
-  </div>
   <div id="view"></div>
 </div>
 <dialog id="infoModal" class="info-modal" aria-labelledby="infoTitle">
@@ -335,6 +332,11 @@
       <div><h2 id="infoTitle">M721-PRO “Lonewolf2”</h2><p>Mouse gamer USB · Holtek 04d9:fc5c · <span id="appVersion">v—</span> · MIT License</p></div>
     </div>
     <button class="modal-close" id="infoClose" aria-label="Fechar">✕</button>
+  </div>
+  <div id="updateBanner" class="update-banner" role="status" hidden>
+    <span>Nova versão <strong id="updateVersion"></strong> disponível</span>
+    <div class="spacer"></div>
+    <button id="updateBtn" class="primary">Baixar</button>
   </div>
   <div class="spec-grid">
     <div class="spec"><span>Perfis</span><strong>5 onboard</strong></div>
@@ -473,6 +475,7 @@ async function checkUpdate(current) {
     $("#updateVersion").textContent = rel.tag_name;
     const btn = $("#updateBtn");
     btn.textContent = updateInstall ? "Atualizar e reiniciar" : "Baixar";
+    $("#infoBadge").hidden = false;
     $("#updateBanner").hidden = false;
   } catch { /* sem rede / rate limit: ignora */ }
 }
@@ -998,7 +1001,6 @@ $("#updateBtn").addEventListener("click", async () => {
     invoke("open_url", { url: updateUrl }).catch((err) => console.error(err));
   }
 });
-$("#updateClose").addEventListener("click", () => { $("#updateBanner").hidden = true; });
 $("#infoClose").addEventListener("click", () => $("#infoModal").close());
 $("#infoModal").addEventListener("click", (e) => { if (e.target.id === "infoModal") e.target.close(); });
 $("#infoModal").querySelectorAll("a").forEach((a) => a.addEventListener("click", (e) => {
