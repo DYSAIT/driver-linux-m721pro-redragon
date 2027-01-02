@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.2.5] - 2027-01-02
+
+### Adicionado
+
+- Pacote `.deb` no workflow `linux-bundles.yml`.
+- Regra udev embutida nos pacotes DEB, RPM e AppImage, com script
+  pós-instalação/remoção que recarrega o udev.
+- Aviso de projeto independente (sem vínculo com Redragon/Holtek) e de uso
+  "como está" na home e no `README.md`.
+
+### Alterado
+
+- Regra udev usa `TAG+="uaccess"` em vez de usuário fixo.
+- Removidos caminhos/usuário locais da documentação e scripts.
+- Sidebar do site sem o link redundante "Site de documentação".
+
 ## [0.2.4] - 2027-01-02
 
 ### Corrigido
@@ -159,6 +175,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Regra udev para acesso sem root ao hidraw do mouse.
 - Script `scripts/release.sh` para releases SemVer (bump, commit e tag `vX.Y.Z`).
 
+[0.2.5]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.5
 [0.2.4]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.4
 [0.2.3]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.3
 [0.2.2]: https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/tag/v0.2.2
