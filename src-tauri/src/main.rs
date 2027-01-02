@@ -117,9 +117,21 @@ fn install_binary_update_blocking(url: &str, sha256: &str) -> Result<(), String>
     if current.components().any(|c| c.as_os_str() == "target") {
         return Err("atualização automática indisponível para build de desenvolvimento".into());
     }
-    let dir = std::env::temp_dir().join(format!("m721pro-update-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let mut rnd = [0u8; 8];
+    std::io::Read::read_exact(
+        &mut std::fs::File::open("/dev/urandom").map_err(|e| e.to_string())?,
+        &mut rnd,
+    )
+    .map_err(|e| e.to_string())?;
+    let suffix: String = rnd.iter().map(|b| format!("{b:02x}")).collect();
+    let dir = std::env::temp_dir().join(format!("m721pro-update-{}-{suffix}", std::process::id()));
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        std::fs::DirBuilder::new()
+            .mode(0o700)
+            .create(&dir)
+            .map_err(|e| format!("criar pasta temporaria: {e}"))?;
+    }
     let tar = dir.join("update.tar.gz");
     let out = Command::new("curl")
         .args(["-fsSL", "--retry", "2", "-o"])

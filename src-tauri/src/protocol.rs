@@ -126,12 +126,16 @@ pub struct Led {
     /// Nivel de velocidade 0..=8 (0 = sem velocidade).
     pub speed: u8,
     pub brightness: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw: Option<[u8; 2]>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DpiStage {
     pub enabled: bool,
     pub dpi: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw: Option<u16>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -139,6 +143,8 @@ pub struct ProfileSettings {
     pub dpi_stages: Vec<DpiStage>,
     pub active_stage: u8,
     pub polling_hz: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub polling_raw: Option<u8>,
     pub led: Led,
 }
 
@@ -362,11 +368,13 @@ fn parse_led(led_bytes: &[u8]) -> Led {
     } else {
         0
     };
+    let raw = mode.is_empty().then_some([led_bytes[3], led_bytes[5]]);
     Led {
         mode,
         color: [led_bytes[0], led_bytes[1], led_bytes[2]],
         speed,
         brightness: led_bytes[6],
+        raw,
     }
 }
 
@@ -408,17 +416,21 @@ fn read_state_locked() -> Result<DeviceState, String> {
             for s in 0..5usize {
                 let off = 2 + 6 * s;
                 let raw = u16::from_le_bytes([page[off + 1], page[off + 2]]);
+                let dpi = dpi_for_code(raw);
                 dpi_stages.push(DpiStage {
                     enabled: page[off] != 0,
-                    dpi: dpi_for_code(raw).unwrap_or(0),
+                    dpi: dpi.unwrap_or(0),
+                    raw: dpi.is_none().then_some(raw),
                 });
             }
             let led_bytes = h.read(2, 0x0449 + 8 * p as u16, 7)?;
             let poll = h.read(2, poll_addr(p), 1)?;
+            let hz = poll_hz(poll[0]);
             profiles.push(ProfileSettings {
                 dpi_stages,
                 active_stage,
-                polling_hz: poll_hz(poll[0]),
+                polling_hz: hz,
+                polling_raw: (hz == 0).then_some(poll[0]),
                 led: parse_led(&led_bytes),
             });
         }
@@ -449,25 +461,52 @@ pub fn apply_stage_color() -> Result<DeviceState, String> {
 }
 
 /// Grava DPI, polling e LED de um perfil e aplica com a sequencia de commit.
-pub fn apply_profile(profile: u8, s: &ProfileSettings) -> Result<(), String> {
-    if profile >= 5 {
-        return Err(format!("perfil invalido: {profile}"));
-    }
+fn validate_settings(s: &ProfileSettings) -> Result<(), String> {
     if s.dpi_stages.len() != 5 {
         return Err("esperados 5 estagios de DPI".into());
     }
     if !s.dpi_stages.iter().any(|st| st.enabled) {
         return Err("pelo menos um estagio de DPI deve estar ativo".into());
     }
-    let (mode_byte, mode2, _, uses_speed) = mode_by_id(&s.led.mode)
-        .ok_or_else(|| format!("modo de LED invalido: {}", s.led.mode))?;
+    if !s.dpi_stages[s.active_stage.min(4) as usize].enabled {
+        return Err("o estagio de DPI ativo esta desligado".into());
+    }
+    Ok(())
+}
+
+fn stage_code(st: &DpiStage) -> Result<u16, String> {
+    code_for_dpi(st.dpi)
+        .or(st.raw)
+        .ok_or_else(|| format!("DPI sem suporte: {}", st.dpi))
+}
+
+fn poll_code_for(s: &ProfileSettings) -> Result<u8, String> {
+    poll_code(s.polling_hz)
+        .or(s.polling_raw)
+        .ok_or_else(|| format!("polling invalido: {} Hz", s.polling_hz))
+}
+
+fn led_mode_for(led: &Led) -> Result<(u8, u8, bool), String> {
+    if let Some((m, m2, _, uses_speed)) = mode_by_id(&led.mode) {
+        return Ok((m, m2, uses_speed));
+    }
+    led.raw
+        .map(|[m, m2]| (m, m2, true))
+        .ok_or_else(|| format!("modo de LED invalido: {}", led.mode))
+}
+
+pub fn apply_profile(profile: u8, s: &ProfileSettings) -> Result<(), String> {
+    if profile >= 5 {
+        return Err(format!("perfil invalido: {profile}"));
+    }
+    validate_settings(s)?;
+    let (mode_byte, mode2, uses_speed) = led_mode_for(&s.led)?;
     let speed_byte = if uses_speed && s.led.speed > 0 {
         9u8.saturating_sub(s.led.speed.clamp(1, 8))
     } else {
         0
     };
-    let pcode = poll_code(s.polling_hz)
-        .ok_or_else(|| format!("polling invalido: {} Hz", s.polling_hz))?;
+    let pcode = poll_code_for(s)?;
     // estagios 2-5 sempre usam a cor padrao do estagio no LED
     let led_rgb = if s.active_stage >= 1 {
         STAGE_COLORS[s.active_stage.min(4) as usize]
@@ -487,8 +526,7 @@ pub fn apply_profile(profile: u8, s: &ProfileSettings) -> Result<(), String> {
 
     let mut stage_codes = Vec::with_capacity(5);
     for st in &s.dpi_stages {
-        let code = code_for_dpi(st.dpi).ok_or_else(|| format!("DPI sem suporte: {}", st.dpi))?;
-        stage_codes.push(code);
+        stage_codes.push(stage_code(st)?);
     }
 
     let _guard = lock_device();
@@ -656,6 +694,50 @@ mod tests {
         assert_eq!(mode_id_by_code(1, 2), "steady");
         assert_eq!(code_for_dpi(1000), Some(0x000b));
         assert_eq!(dpi_for_code(0x000b), Some(1000));
+    }
+
+    fn settings(stages: Vec<DpiStage>, active_stage: u8) -> ProfileSettings {
+        ProfileSettings {
+            dpi_stages: stages,
+            active_stage,
+            polling_hz: 1000,
+            polling_raw: None,
+            led: Led {
+                mode: "steady".into(),
+                color: [1, 2, 3],
+                speed: 0,
+                brightness: 2,
+                raw: None,
+            },
+        }
+    }
+
+    #[test]
+    fn unknown_values_reuse_raw_codes() {
+        let mut stages = vec![DpiStage { enabled: true, dpi: 1000, raw: None }; 5];
+        stages[1] = DpiStage { enabled: true, dpi: 0, raw: Some(0x1234) };
+        let mut s = settings(stages, 2);
+        s.polling_hz = 0;
+        s.polling_raw = Some(7);
+        s.led.mode.clear();
+        s.led.raw = Some([0xaa, 0xbb]);
+        assert!(validate_settings(&s).is_ok());
+        assert_eq!(stage_code(&s.dpi_stages[1]).unwrap(), 0x1234);
+        assert_eq!(poll_code_for(&s).unwrap(), 7);
+        assert_eq!(led_mode_for(&s.led).unwrap(), (0xaa, 0xbb, true));
+        // valor desconhecido sem raw continua recusado
+        let bad = DpiStage { enabled: true, dpi: 0, raw: None };
+        assert!(stage_code(&bad).is_err());
+    }
+
+    #[test]
+    fn rejects_disabled_active_stage() {
+        let mut stages = vec![DpiStage { enabled: true, dpi: 1000, raw: None }; 5];
+        let mut s = settings(stages.clone(), 1);
+        assert!(validate_settings(&s).is_ok());
+        stages[1].enabled = false;
+        s = settings(stages, 1);
+        assert!(validate_settings(&s).is_err());
     }
 
     #[test]

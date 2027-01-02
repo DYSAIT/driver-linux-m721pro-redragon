@@ -522,6 +522,7 @@ async function rememberStage1(color) {
   try { info.stage_colors = await invoke("set_stage_color", { stage: 0, color: info.stage_colors[0] }); } catch {}
 }
 const stageColor = (i) => clone((info?.stage_colors || [[255,0,0],[0,0,255],[0,255,0],[255,0,255],[255,255,0]])[Math.min(4, Math.max(0, i | 0))]);
+const syncColorEnabled = () => { try { return localStorage.getItem("m721SyncColor") !== "0"; } catch { return true; } };
 const colorHexOf = (c) => "#" + c.map(b => b.toString(16).padStart(2, "0")).join("");
 
 // Mudações físicas no mouse (botões de perfil/DPI/LED) aparecem na hora.
@@ -539,7 +540,7 @@ async function syncFromMouse() {
   // reaplica sempre que o LED divergir da cor do estágio.
   const expected = stageColor(snap.active_stage);
   let fresh = null;
-  if (JSON.stringify(snap.led.color) !== JSON.stringify(expected)) {
+  if (syncColorEnabled() && JSON.stringify(snap.led.color) !== JSON.stringify(expected)) {
     try { fresh = await invoke("apply_stage_color"); } catch {}
   }
   if (!fresh) {
@@ -680,13 +681,14 @@ function uiDpi() {
   const stages = draft.dpi_stages.map((st, i) => {
     const idx = Math.max(0, values.indexOf(st.dpi));
     const color = colorHexOf(stageColor(i));
+    const unknown = st.raw != null ? ` · lido desconhecido (0x${st.raw.toString(16)})` : "";
     return `<div class="stage ${i === draft.active_stage ? "on" : ""}">
       <label class="switch" title="Ativo"><input type="checkbox" data-dpi-en="${i}" aria-label="Estágio ${i + 1} ativo" ${st.enabled ? "checked" : ""}><span></span></label>
       <div class="stage-id">
         ${i === 0
           ? `<input type="color" class="stage-color" data-stage-color="0" aria-label="Cor personalizada do estágio 1" value="${color}" title="Cor personalizada do estágio 1">`
           : `<span class="swatch" style="background:${color}"></span>`}
-        <div class="stage-labels"><span class="stage-title">Estágio ${i + 1}</span><span class="stage-sub">${STAGE_NAMES[i] || ""}</span></div>
+        <div class="stage-labels"><span class="stage-title">Estágio ${i + 1}</span><span class="stage-sub">${STAGE_NAMES[i] || ""}${unknown}</span></div>
       </div>
       <input type="range" data-dpi-idx="${i}" aria-label="Ajustar DPI do estágio ${i + 1}" min="0" max="${values.length - 1}" value="${idx}">
       <span class="dpi-edit"><input type="number" class="mono" data-dpi-num="${i}" aria-label="DPI do estágio ${i + 1}" min="100" max="32000" step="100" value="${st.dpi}"><span class="muted">DPI</span></span>
@@ -739,7 +741,7 @@ function uiLed() {
       <div class="field">
         <span class="name">Cor</span>
         <div class="field-body">
-          <input type="color" id="ledColor" aria-label="Cor do LED" value="${colorHex}" ${m.uses_color ? "" : "disabled"}>
+          <input type="color" id="ledColor" aria-label="Cor do LED" value="${colorHex}" ${m.uses_color && draft.active_stage === 0 ? "" : "disabled"}>
           <span class="mono hex" id="ledColorVal">${colorHex.toUpperCase()}</span>
         </div>
       </div>
@@ -756,7 +758,15 @@ function uiLed() {
           <div class="seg" role="group" aria-label="Brilho">${bright}</div>
         </div>
       </div>
-    </div>`;
+      <div class="field">
+        <span class="name">Sincronização</span>
+        <div class="field-body">
+          <label><input type="checkbox" id="syncColor" ${syncColorEnabled() ? "checked" : ""}> Regravar a cor do estágio no LED quando o DPI mudar no mouse</label>
+        </div>
+      </div>
+    </div>
+    ${draft.active_stage !== 0 ? note(`A cor personalizada vale só para o estágio 1 (${STAGE_NAMES[0]}). O estágio ativo é o ${draft.active_stage + 1} (${STAGE_NAMES[draft.active_stage] || "cor fixa do estágio"}), que usa a cor fixa do firmware.`) : ""}
+    ${draft.led.raw != null ? note(`Modo de LED lido desconhecido (0x${draft.led.raw[0].toString(16).padStart(2, "0")}${draft.led.raw[1].toString(16).padStart(2, "0")}). Escolha um efeito para alterar; sem alterar, o valor original é mantido ao aplicar.`) : ""}`;
 }
 
 function uiPolling() {
@@ -766,6 +776,7 @@ function uiPolling() {
       <div><h2>Polling Rate</h2><p>Frequência de atualização USB enviada do mouse ao computador</p></div>
     </div>
     <div class="rates">${rates}</div>
+    ${draft.polling_raw != null ? note(`Taxa lida desconhecida (código ${draft.polling_raw}). Escolha uma taxa para alterar; sem alterar, o valor original é mantido ao aplicar.`) : ""}
     ${note("Taxas mais altas reduzem a latência de resposta em jogos competitivos (1000 Hz = 1 ms), enquanto 125–500 Hz economizam processamento em uso geral.")}`;
 }
 
@@ -831,10 +842,18 @@ function bindDpi() {
     draft.active_stage = stages.indexOf(active);
     draft.led.color = stageColor(draft.active_stage);
     draft.polling_hz = 1000;
-    applyDraft();
+    delete draft.polling_raw;
+    msg = { ok: true, text: "Preset aplicado ao rascunho. Clique em Aplicar para gravar no mouse." };
+    render();
   }));
   document.querySelectorAll("[data-dpi-en]").forEach(el => el.addEventListener("change", (e) => {
-    draft.dpi_stages[+e.target.dataset.dpiEn].enabled = e.target.checked;
+    const i = +e.target.dataset.dpiEn;
+    draft.dpi_stages[i].enabled = e.target.checked;
+    if (!e.target.checked && i === draft.active_stage) {
+      const next = draft.dpi_stages.findIndex(s => s.enabled);
+      if (next >= 0) { draft.active_stage = next; draft.led.color = stageColor(next); }
+    }
+    render();
   }));
   const setReadout = (i, dpi) => {
     if (i === draft.active_stage && $("#activeDpiVal")) $("#activeDpiVal").textContent = `${dpi} DPI`;
@@ -842,6 +861,7 @@ function bindDpi() {
   document.querySelectorAll("[data-dpi-idx]").forEach(el => el.addEventListener("input", (e) => {
     const i = +e.target.dataset.dpiIdx, dpi = values[+e.target.value];
     draft.dpi_stages[i].dpi = dpi;
+    delete draft.dpi_stages[i].raw;
     el.closest(".stage").querySelector(".dpi-edit input").value = dpi;
     setReadout(i, dpi);
   }));
@@ -851,6 +871,7 @@ function bindDpi() {
     if (idx < 0) idx = values.reduce((best, val, j) => Math.abs(val - wanted) < Math.abs(values[best] - wanted) ? j : best, 0);
     const dpi = values[idx];
     draft.dpi_stages[i].dpi = dpi;
+    delete draft.dpi_stages[i].raw;
     e.target.value = dpi;
     el.closest(".stage").querySelector("[data-dpi-idx]").value = idx;
     setReadout(i, dpi);
@@ -891,6 +912,7 @@ async function persistLedMode() {
 function bindLed() {
   document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
     draft.led.mode = b.dataset.mode;
+    delete draft.led.raw;
     const m = modeInfo(draft.led.mode);
     if (!m.uses_speed) draft.led.speed = 0;
     else if (!draft.led.speed) draft.led.speed = 4;
@@ -928,6 +950,9 @@ function bindLed() {
     rememberStage1(draft.led.color);
     render();
   }));
+  $("#syncColor")?.addEventListener("change", (e) => {
+    try { localStorage.setItem("m721SyncColor", e.target.checked ? "1" : "0"); } catch {}
+  });
   $("#saveLedMode")?.addEventListener("click", async () => {
     const name = $("#ledModeName").value;
     try {
@@ -941,7 +966,9 @@ function bindLed() {
 
 function bindPolling() {
   document.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => {
-    draft.polling_hz = +b.dataset.rate; render();
+    draft.polling_hz = +b.dataset.rate;
+    delete draft.polling_raw;
+    render();
   }));
 }
 
