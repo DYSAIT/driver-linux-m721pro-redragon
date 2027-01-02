@@ -1,6 +1,6 @@
 # Maintainer: Dyego Alves <dyego.alves@senairs.org.br>
 pkgname=m721pro
-pkgver=0.2.4
+pkgver=0.2.5
 pkgrel=1
 pkgdesc="Configurador Linux do mouse Redragon M721-Pro (Holtek 04d9:fc5c)"
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('gtk3' 'webkit2gtk-4.1' 'libsoup3' 'xdg-utils' 'hicolor-icon-theme')
 options=('!strip')
 source=("https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/download/v${pkgver}/m721pro-v${pkgver}-linux-x86_64.tar.gz"
         "99-redragon-m721pro.rules")
-sha256sums=('adc8dec3216edbdcc71766b74d249bc81d6189d0084fde3680fb2ca4491d2324'
+sha256sums=('eb59b56515f8600752326cdb01df03440f08595df58f0ee8d02ff592aa54ce05'
             'SKIP')
 
 package() {
