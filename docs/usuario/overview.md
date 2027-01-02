@@ -41,37 +41,37 @@ As capturas abaixo mostram o estado simulado com o perfil 1 ativo, polling em
 
 <figure class="shot" markdown="1">
 
-![Tela DPI do aplicativo com 5 estágios de sensibilidade](screenshots/tela-dpi.png)
+![Tela DPI do aplicativo com 5 estágios de sensibilidade](../screenshots/tela-dpi.png)
   <figcaption><strong>DPI — Estágios de sensibilidade</strong>Cinco estágios por perfil com ativação individual, cor indicadora, slider, valor exato e botão Atual.</figcaption>
 </figure>
 
 <figure class="shot" markdown="1">
 
-![Tela de LEDs com 8 efeitos RGB e controles de cor, velocidade e brilho](screenshots/tela-leds.png)
+![Tela de LEDs com 8 efeitos RGB e controles de cor, velocidade e brilho](../screenshots/tela-leds.png)
   <figcaption><strong>LEDs — Iluminação RGB</strong>Grade com os 8 efeitos, modos personalizados salvos, cor hexadecimal, velocidade e brilho.</figcaption>
 </figure>
 
 <figure class="shot" markdown="1">
 
-![Tela de Polling Rate com cartões de 125, 250, 500 e 1000 Hz](screenshots/tela-polling.png)
+![Tela de Polling Rate com cartões de 125, 250, 500 e 1000 Hz](../screenshots/tela-polling.png)
   <figcaption><strong>Polling Rate — Taxa de atualização</strong>Quatro taxas com a latência em milissegundos e destaque para a taxa selecionada.</figcaption>
 </figure>
 
 <figure class="shot" markdown="1">
 
-![Tela de Presets com nome, caminho do arquivo e ações Atualizar e Carregar](screenshots/tela-presets.png)
+![Tela de Presets com nome, caminho do arquivo e ações Atualizar e Carregar](../screenshots/tela-presets.png)
   <figcaption><strong>Presets — Combinações completas</strong>Lista de presets locais com o caminho do arquivo e ações para atualizar ou carregar.</figcaption>
 </figure>
 
 <figure class="shot" markdown="1">
 
-![Tela de Botões com os 9 controles físicos numerados e suas funções](screenshots/tela-botoes.png)
+![Tela de Botões com os 9 controles físicos numerados e suas funções](../screenshots/tela-botoes.png)
   <figcaption><strong>Botões — Mapeamento físico</strong>Os 9 botões numerados com a função atual e indicação de somente leitura.</figcaption>
 </figure>
 
 <figure class="shot" markdown="1">
 
-![Modal de informações do dispositivo com especificações e referências de hardware](screenshots/modal-informacoes.png)
+![Modal de informações do dispositivo com especificações e referências de hardware](../screenshots/modal-informacoes.png)
   <figcaption><strong>Informações do dispositivo</strong>Modal compacto com especificações, achados de hardware, protocolo e referências externas.</figcaption>
 </figure>
 
@@ -79,15 +79,10 @@ As capturas abaixo mostram o estado simulado com o perfil 1 ativo, polling em
 
 ## Como usar
 
-1. Conecte o mouse M721-Pro por USB.
-2. Instale a regra udev para permitir acesso ao `hidraw` sem root:
-
-   ```bash
-   sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
-   sudo udevadm control --reload-rules && sudo udevadm trigger
-   ```
-
-3. Abra o aplicativo e aguarde a leitura do estado atual do mouse.
+1. Instale o aplicativo seguindo [Instalação](instalacao.md) — o pacote ou o
+   `install.sh` já configura a permissão do mouse.
+2. Conecte o mouse M721-Pro por USB e abra o aplicativo.
+3. Aguarde a leitura do estado atual do mouse.
 4. Escolha um dos perfis 1–5 no rodapé e ajuste DPI, LEDs ou polling.
 5. Clique em **Aplicar** para gravar as alterações no perfil do mouse.
 6. Use **Ler do mouse** para recarregar o estado do hardware e **Usar perfil no mouse** para ativar o perfil selecionado.
@@ -96,7 +91,8 @@ As capturas abaixo mostram o estado simulado com o perfil 1 ativo, polling em
 
 - Linux com suporte a `hidraw` e HID vendor.
 - Mouse Redragon M721-Pro `04d9:fc5c`.
-- Permissão de escrita no dispositivo via regra udev; nenhum driver de kernel adicional é necessário.
+- Nenhum driver de kernel adicional é necessário; a permissão de acesso é
+  instalada junto com o aplicativo.
 - O remapeamento de botões e macros ainda não é editável nesta versão.
 
 ## Arquivos locais
@@ -116,10 +112,10 @@ Projeto open source sob **MIT License** — texto em
 
 | Documento | Conteúdo |
 |---|---|
-| [Hardware USB](01-hardware-usb.md) | Descritor USB, interfaces, endpoints e strings |
-| [Descritores HID](02-hid-report-descriptors.md) | Report descriptors decodificados das 3 interfaces |
-| [Linux input / hidraw](03-linux-input-hidraw.md) | Nós `/dev/hidraw*`, `/dev/input/event*` e capabilities |
-| [Protocolo vendor](04-protocolo-vendor.md) | Frames, mapa de registros de DPI, polling e LED |
-| [Arquitetura Rust / GUI](05-arquitetura-rust-gui.md) | Comandos, interface, design e limitações |
-| [Probing ao vivo](06-probing-ao-vivo.md) | Regra udev, execução e binário `probe` |
-| [Design system](ds.md) | Tokens visuais, cores, tipografia e componentes |
+| [Hardware USB](../tecnico/01-hardware-usb.md) | Descritor USB, interfaces, endpoints e strings |
+| [Descritores HID](../tecnico/02-hid-report-descriptors.md) | Report descriptors decodificados das 3 interfaces |
+| [Linux input / hidraw](../tecnico/03-linux-input-hidraw.md) | Nós `/dev/hidraw*`, `/dev/input/event*` e capabilities |
+| [Protocolo vendor](../tecnico/04-protocolo-vendor.md) | Frames, mapa de registros de DPI, polling e LED |
+| [Arquitetura Rust / GUI](../tecnico/05-arquitetura-rust-gui.md) | Comandos, interface, design e limitações |
+| [Probing ao vivo](../tecnico/06-probing-ao-vivo.md) | Regra udev, execução e binário `probe` |
+| [Design system](../interface/ds.md) | Tokens visuais, cores, tipografia e componentes |

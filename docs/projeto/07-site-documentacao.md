@@ -20,11 +20,11 @@ O workflow falha se houver link quebrado ou página fora da navegação.
 | `mkdocs.yml` | Configuração do site: navegação, tema, `site_url`, `repo_url`, `edit_uri`, CSS/JS e extensões Markdown |
 | `requirements-docs.txt` | Dependência fixada: `mkdocs==1.6.1` |
 | `hooks/llms.py` | Hook `on_post_build` que gera `llms.txt` e `llms-full.txt` no build |
-| `docs/index.md` | Home com hero, badges, ações e cards (Aplicativo, Hardware, Interface) |
-| `docs/overview.md` | Visão geral do produto: recursos, telas, uso, requisitos e arquivos locais |
-| `docs/01..06*.md` | Documentação técnica: hardware USB, HID, Linux/hidraw, protocolo, arquitetura e probing |
-| `docs/ds.md` | Design system: tokens, tipografia, layout, componentes reais da UI |
-| `docs/analise.md` | Análise técnica do estado atual do projeto |
+| `docs/index.md` | Home: hero, download, screenshot, recursos e cards de navegação |
+| `docs/usuario/` | Guia do usuário: overview, instalação, downloads, compatibilidade, troubleshooting, FAQ e roadmap |
+| `docs/tecnico/` | Documentação técnica: hardware USB, HID, Linux/hidraw, protocolo, arquitetura e probing |
+| `docs/interface/ds.md` | Design system: tokens, tipografia, layout, componentes reais da UI |
+| `docs/projeto/` | Contribuindo, changelog, análise técnica e esta página do site |
 | `docs/screenshots/` | Capturas das 5 telas e do modal de informações |
 | `docs/assets/logo.png` | Ícone exibido na barra lateral |
 | `docs/stylesheets/extra.css` | Tema claro/escuro, acento vermelho, código, tabelas, TOC e galeria de capturas |
@@ -52,7 +52,7 @@ Gerar o site em `site/`:
 - Tema claro e escuro com botão no topo; escolha salva em `localStorage` (`docs-theme`).
 - Índice lateral da página gerado automaticamente a partir de `h2`/`h3`.
 - Blocos de código com botão **Copiar**.
-- Galeria de capturas em `docs/overview.md`: clique na imagem abre um `<dialog>` ampliado com legenda; fecha por `✕`, `Esc` ou clique no fundo.
+- Galeria de capturas em `docs/usuario/overview.md`: clique na imagem abre um `<dialog>` ampliado com legenda; fecha por `✕`, `Esc` ou clique no fundo.
 - `llms.txt` lista as páginas da navegação com resumos; `llms-full.txt` reúne o conteúdo das páginas em um arquivo para consumo por agentes.
 - Links externos do menu **Projeto** apontam para o repositório GitHub e para `LICENSE`.
 

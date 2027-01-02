@@ -13,7 +13,7 @@ exclude_docs: |
   mkp/
 
 not_in_nav: |
-  07-site-documentacao.md
+  projeto/07-site-documentacao.md
 
 theme:
   name: readthedocs
@@ -26,18 +26,26 @@ theme:
 
 nav:
   - Início: index.md
-  - Documentação:
-      - Visão geral: overview.md
-      - Hardware USB: 01-hardware-usb.md
-      - Descritores HID: 02-hid-report-descriptors.md
-      - Linux input / hidraw: 03-linux-input-hidraw.md
-      - Protocolo vendor: 04-protocolo-vendor.md
-      - Arquitetura Rust / GUI: 05-arquitetura-rust-gui.md
-      - Probing ao vivo: 06-probing-ao-vivo.md
-      - Análise do projeto: analise.md
-  - Interface:
-      - Design system: ds.md
+  - Usuário:
+      - Visão geral: usuario/overview.md
+      - Instalação: usuario/instalacao.md
+      - Downloads: usuario/downloads.md
+      - Compatibilidade: usuario/compatibilidade.md
+      - Solução de problemas: usuario/troubleshooting.md
+      - FAQ: usuario/faq.md
+      - Roadmap: usuario/roadmap.md
+  - Técnico:
+      - Hardware USB: tecnico/01-hardware-usb.md
+      - Descritores HID: tecnico/02-hid-report-descriptors.md
+      - Linux input / hidraw: tecnico/03-linux-input-hidraw.md
+      - Protocolo vendor: tecnico/04-protocolo-vendor.md
+      - Arquitetura Rust / GUI: tecnico/05-arquitetura-rust-gui.md
+      - Probing ao vivo: tecnico/06-probing-ao-vivo.md
+      - Design system: interface/ds.md
   - Projeto:
+      - Contribuindo: projeto/contribuindo.md
+      - Changelog: projeto/changelog.md
+      - Análise do projeto: projeto/analise.md
       - GitHub: https://github.com/DYSAIT/driver-linux-m721pro-redragon
       - LICENSE (MIT): https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/master/LICENSE
 

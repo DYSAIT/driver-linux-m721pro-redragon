@@ -31,11 +31,11 @@ scripts/
    release.sh                 bump SemVer, commit e tag anotada
 docs/
   index.md                   home do site (MkDocs)
-  overview.md                visao geral do produto, uso e capturas
-  01..06*.md                 hardware, HID, input, protocolo, arquitetura, probing
-  ds.md                      design system e componentes reais da UI
-  analise.md                 analise tecnica do estado atual
-  07-site-documentacao.md    configuracao e publicacao do site MkDocs
+  usuario/                   guia do usuario (visao geral, instalacao, downloads,
+                             compatibilidade, troubleshooting, FAQ, roadmap)
+  tecnico/                   hardware, HID, input, protocolo, arquitetura, probing
+  interface/ds.md            design system e componentes reais da UI
+  projeto/                   contribuindo, changelog, analise, site de docs
   stylesheets/, javascripts/ tema e interacoes do site
   screenshots/               capturas da UI e do modal (tela-*.png, modal-*.png)
   mkp/                       referencias visuais (fora do build do site)
@@ -100,7 +100,7 @@ Detalhes em [04-protocolo-vendor.md](04-protocolo-vendor.md).
 
 ## GUI atual (`ui/index.html`)
 
-Tema escuro com tokens de `docs/mkp/` e `docs/ds.md` (fundo `#0D0E11`,
+Tema escuro com tokens de `docs/mkp/` e `docs/interface/ds.md` (fundo `#0D0E11`,
 superfícies `#16181D`/`#1C1F26`, acento `#E4293E`, fonte Instrument Sans),
 layout em duas colunas (max-width 1200px, altura flexível). Capturas em
 `docs/screenshots/`.
@@ -179,7 +179,7 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
   `max-height: 760px` compacta paddings/gaps; `max-width: 600px` reduz abas,
   taxas e lista de botões; `max-width: 380px` deixa as abas em 2 colunas.
 - Site de documentação em MkDocs: ver
-  [07-site-documentacao.md](07-site-documentacao.md).
+  [07-site-documentacao.md](../projeto/07-site-documentacao.md).
 
 ## Limitações / próximos passos
 
