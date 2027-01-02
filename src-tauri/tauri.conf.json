@@ -28,21 +28,21 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/lib/udev/rules.d/99-redragon-m721pro.rules": "../scripts/99-redragon-m721pro.rules"
+          "/usr/lib/udev/rules.d/70-redragon-m721pro.rules": "../scripts/70-redragon-m721pro.rules"
         },
         "postInstallScript": "../scripts/udev-reload.sh",
         "postRemoveScript": "../scripts/udev-reload.sh"
       },
       "rpm": {
         "files": {
-          "/usr/lib/udev/rules.d/99-redragon-m721pro.rules": "../scripts/99-redragon-m721pro.rules"
+          "/usr/lib/udev/rules.d/70-redragon-m721pro.rules": "../scripts/70-redragon-m721pro.rules"
         },
         "postInstallScript": "../scripts/udev-reload.sh",
         "postRemoveScript": "../scripts/udev-reload.sh"
       },
       "appimage": {
         "files": {
-          "/usr/lib/udev/rules.d/99-redragon-m721pro.rules": "../scripts/99-redragon-m721pro.rules"
+          "/usr/lib/udev/rules.d/70-redragon-m721pro.rules": "../scripts/70-redragon-m721pro.rules"
         }
       }
     }

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const VID_PID: &str = "000004D9:0000FC5C";
-pub const HINT_UDEV: &str = "Sem permissao no hidraw. Instale scripts/99-redragon-m721pro.rules ou rode com sudo.";
+pub const HINT_UDEV: &str = "Sem permissao no hidraw. Instale scripts/70-redragon-m721pro.rules ou rode com sudo.";
 
 #[derive(Clone, Debug, Serialize)]
 pub struct InputDev {
@@ -215,5 +215,37 @@ mod tests {
         assert_eq!(fs, vec![(2, 15), (3, 63), (4, 255), (5, 1023), (6, 2047)]);
         let is: Vec<_> = inputs.iter().map(|f| (f.id, f.payload)).collect();
         assert_eq!(is, vec![(1, 7), (7, 7), (8, 7)]);
+    }
+
+    #[test]
+    fn udev_rule_is_70_and_hidraw_only() {
+        let rule = include_str!("../../scripts/70-redragon-m721pro.rules");
+        let active: Vec<_> = rule.lines().filter(|l| !l.trim_start().starts_with('#')).collect();
+        assert_eq!(active.len(), 1);
+        assert!(active[0].starts_with("KERNEL==\"hidraw*\""));
+        assert!(active[0].contains("TAG+=\"uaccess\""));
+        assert!(!rule.contains("SUBSYSTEM==\"input\""));
+        assert!(HINT_UDEV.contains("70-redragon-m721pro.rules"));
+    }
+
+    #[test]
+    fn udev_rule_name_is_70_everywhere() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        for f in [
+            "README.md",
+            "install.sh",
+            "scripts/release.sh",
+            "src-tauri/tauri.conf.json",
+            "packaging/arch/PKGBUILD",
+            "ui/index.html",
+            "docs/tecnico/05-arquitetura-rust-gui.md",
+            "docs/tecnico/06-probing-ao-vivo.md",
+            "docs/usuario/instalacao.md",
+        ] {
+            let c = std::fs::read_to_string(root.join(f)).unwrap();
+            assert!(c.contains("70-redragon-m721pro.rules"), "{f} sem 70-redragon-m721pro.rules");
+        }
+        let conf = std::fs::read_to_string(root.join("src-tauri/tauri.conf.json")).unwrap();
+        assert!(!conf.contains("99-redragon-m721pro.rules"));
     }
 }

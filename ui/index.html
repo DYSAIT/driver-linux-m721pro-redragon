@@ -500,7 +500,7 @@ async function loadState() {
       invoke("set_stage_color", { stage: 0, color: c }).catch(() => {});
     }
     const p = fresh.profiles[fresh.active_profile];
-    if (JSON.stringify(p.led.color) !== JSON.stringify(stageColor(p.active_stage))) {
+    if (syncColorEnabled() && JSON.stringify(p.led.color) !== JSON.stringify(stageColor(p.active_stage))) {
       try { fresh = await invoke("apply_stage_color"); } catch {}
     }
     state = fresh;
@@ -564,6 +564,10 @@ async function applyDraft() {
   try {
     state = await invoke("apply_profile", { profile: editProfile, settings: draft });
     draft = clone(state.profiles[editProfile]);
+    if (draft.active_stage === 0 && editProfile === state.active_profile &&
+        JSON.stringify(draft.led.color) !== JSON.stringify(stageColor(0))) {
+      await rememberStage1(draft.led.color);
+    }
     msg = { ok: true, text: `Perfil ${editProfile + 1} do mouse atualizado.` };
   } catch (e) { msg = { ok: false, text: String(e) }; }
   busy = false; render();
@@ -576,7 +580,7 @@ async function activateProfile() {
   try {
     state = await invoke("activate_profile", { profile: editProfile });
     activated = true;
-    state = await invoke("apply_stage_color");
+    if (syncColorEnabled()) state = await invoke("apply_stage_color");
     draft = clone(state.profiles[editProfile]);
     msg = { ok: true, text: `Mouse agora usa o perfil do mouse ${editProfile + 1}.` };
   } catch (e) {
@@ -617,7 +621,7 @@ function render() {
     const perm = msg && /permiss|hidraw/i.test(msg.text || "");
     v.innerHTML = `<div class="panel center-card"><h2>Sem acesso ao mouse</h2>
       <p>${esc(msg ? msg.text : "erro ao ler estado")}</p>
-      ${perm ? `<p class="hint mono">sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</p>` : ""}
+      ${perm ? `<p class="hint mono">sudo cp scripts/70-redragon-m721pro.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</p>` : ""}
       <button class="primary" id="retry">Tentar novamente</button></div>`;
     $("#retry")?.addEventListener("click", async () => { await loadState(); render(); });
     restoreView(v, scrollTop, focusSel);
