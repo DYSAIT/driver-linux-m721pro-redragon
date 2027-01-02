@@ -1,0 +1,34 @@
+# Maintainer: Dyego Alves <dyego.alves@senairs.org.br>
+pkgname=m721pro
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Configurador Linux do mouse Redragon M721-Pro (Holtek 04d9:fc5c)"
+arch=('x86_64')
+url="https://github.com/DYSAIT/driver-linux-m721pro-redragon"
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsoup3' 'xdg-utils' 'hicolor-icon-theme')
+options=('!strip')
+source=("https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/download/v${pkgver}/m721pro-v${pkgver}-linux-x86_64.tar.gz"
+        "99-redragon-m721pro.rules")
+sha256sums=('349d1125659b93c99fba18acb9058e7521cc53fb92811649eec72307f2293876'
+            'SKIP')
+
+package() {
+  install -Dm755 "${srcdir}/m721pro-v${pkgver}-linux-x86_64/m721pro" "${pkgdir}/usr/bin/m721pro"
+  install -Dm644 "${srcdir}/m721pro-v${pkgver}-linux-x86_64/m721pro.png" \
+    "${pkgdir}/usr/share/icons/hicolor/128x128/apps/m721pro.png"
+  install -Dm644 "${srcdir}/99-redragon-m721pro.rules" \
+    "${pkgdir}/usr/lib/udev/rules.d/99-redragon-m721pro.rules"
+  install -d "${pkgdir}/usr/share/applications"
+  cat > "${pkgdir}/usr/share/applications/m721pro.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Redragon M721-Pro
+Comment=Configurador Redragon M721-Pro
+Exec=m721pro
+Icon=m721pro
+Terminal=false
+Categories=Utility;Settings;
+StartupNotify=true
+EOF
+}
