@@ -8,7 +8,7 @@
   :root {
     color-scheme: dark;
     --bg: #070708; --panel: #101012; --panel-2: #18181b; --border: #2a2a2e;
-    --text: #f2f2f4; --muted: #9a9aa2; --red: #e1262d; --red-2: #b81b21; --red-dark: #2a0f10;
+    --text: #f2f2f4; --muted: #9a9aa2; --red: #e1262d; --red-2: #b81b21; --red-dark: #2a0f10; --red-text: #f4575c;
     --ok: #55d97a; --warn: #ffb15c;
     --btn-h: 34px; --btn-px: 14px; --btn-fs: 12.5px;
   }
@@ -24,19 +24,18 @@
   header {
     position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 4px 10px;
   }
-  .logo { height: 40px; width: auto; border-radius: 8px; }
-  header .model { flex: 1; text-align: center; font-weight: 800; font-size: 24px; letter-spacing: .08em; color: var(--red); text-shadow: 0 0 18px rgba(225,38,45,.35); }
+  header .model { flex: 1; text-align: center; font-weight: 800; font-size: 24px; letter-spacing: .08em; color: var(--red-text); text-shadow: 0 0 18px rgba(225,38,45,.35); }
   header .model small { display: block; font-size: 10px; letter-spacing: .25em; color: var(--muted); font-weight: 600; }
   .status { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .info-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: #151517; color: var(--muted); cursor: pointer; transition: .15s; }
   .info-btn svg { width: 16px; height: 16px; display: block; }
-  .info-btn:hover { border-color: var(--red); color: var(--red); box-shadow: 0 0 10px rgba(225,38,45,.25); }
+  .info-btn:hover { border-color: var(--red); color: var(--red-text); box-shadow: 0 0 10px rgba(225,38,45,.25); }
   dialog.info-modal { max-width: 680px; width: calc(100% - 32px); max-height: 86vh; overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; }
   dialog.info-modal::backdrop { background: rgba(0,0,0,.65); }
-  dialog.info-modal h2 { margin: 0 0 10px; font-size: 16px; color: var(--red); }
+  dialog.info-modal h2 { margin: 0 0 10px; font-size: 16px; color: var(--red-text); }
   dialog.info-modal h3 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   dialog.info-modal ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
-  dialog.info-modal a { color: var(--red); word-break: break-word; }
+  dialog.info-modal a { color: var(--red-text); word-break: break-word; }
   dialog.info-modal .close { float: right; font: 700 12px inherit; }
   .modal-foot { margin-top: 14px; text-align: right; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
@@ -69,7 +68,6 @@
   @media (max-height: 740px) {
     :root { --btn-h: 30px; }
     header { padding: 8px 4px 6px; }
-    .logo { height: 30px; }
     header .model { font-size: 19px; }
     .tabs { margin-bottom: 8px; }
     .tabs button { padding: 0 6px; }
@@ -115,10 +113,12 @@
   .visual {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
     padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    min-height: 0; overflow: hidden;
+    min-height: 0; overflow: hidden; container-type: size;
   }
-  .mouse-wrap { position: relative; width: 100%; max-width: 340px; max-height: 100%; }
-  .mouse-wrap img { width: auto; max-width: 100%; max-height: 100%; height: auto; display: block; filter: drop-shadow(0 8px 24px rgba(0,0,0,.5)); }
+  /* proporção real de mousetop.png (299x499); 44px = legenda de 2 linhas + gap */
+  .mouse-wrap { position: relative; width: 100%; max-width: 299px; aspect-ratio: 299 / 499; }
+  .mouse-wrap { width: min(299px, 100%, calc((100cqh - 44px) * 0.5992)); }
+  .mouse-wrap img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 24px rgba(0,0,0,.5)); }
   .marker { position: absolute; transform: translate(-50%, -50%); }
   .marker .num {
     width: 17px; height: 17px; border-radius: 50%; background: var(--red); border: 2px solid #0a0a0c;
@@ -130,11 +130,10 @@
     font-size: 9.5px; letter-spacing: .02em; background: rgba(8,8,10,.82); border: 1px solid #34343a;
     color: #e8e8ec; padding: 2px 5px; border-radius: 4px; pointer-events: none;
   }
-  .marker.left .nm { left: auto; right: 21px; }
   .marker.up .nm { left: 50%; top: auto; bottom: 20px; right: auto; transform: translateX(-50%); }
   .visual .cap { font-size: 11px; color: var(--muted); text-align: center; }
   .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-  .panel h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; font-weight: 700; }
+  .panel h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--red-text); margin: 0 0 14px; font-weight: 700; }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 
   button {
@@ -151,6 +150,8 @@
     border-radius: 6px; padding: 7px 9px;
   }
   input[type=range] { accent-color: var(--red); width: 100%; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--red-text); outline-offset: 2px; }
+  .switch input:focus-visible + span { outline: 2px solid var(--red-text); outline-offset: 2px; }
   .mono { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
   .muted { color: var(--muted); }
   .hint { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
@@ -211,7 +212,7 @@
   /* botoes */
   .btn-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn-list li { display: flex; align-items: center; gap: 9px; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; }
-  .btn-list .num { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--red); color: var(--red); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+  .btn-list .num { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--red); color: var(--red-text); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
 
   /* barra de perfis + rodape */
   .profile-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
@@ -229,7 +230,7 @@
   .footer .spacer { flex: 1; }
 
   .center-card { text-align: center; padding: 60px 24px; }
-  .center-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--red); }
+  .center-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--red-text); }
   .center-card p { margin: 0; color: var(--muted); }
   .center-card button { margin-top: 16px; }
 </style>
@@ -238,7 +239,7 @@
 <div class="app">
   <header>
     <div class="model">M721-PRO<small>GAMING MOUSE</small></div>
-    <div class="status"><button id="infoBtn" class="info-btn" title="Sobre o hardware e referências" aria-label="Informações do hardware e referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg></button><span id="dot" class="dot"></span><span id="status">verificando...</span></div>
+    <div class="status"><button id="infoBtn" class="info-btn" title="Sobre o hardware e referências" aria-label="Informações do hardware e referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg></button><span id="dot" class="dot"></span><span id="status" aria-live="polite">verificando...</span></div>
   </header>
   <div id="view"></div>
 </div>
@@ -273,7 +274,7 @@
     <li><a href="https://docs.kernel.org/hid/hidraw.html" target="_blank" rel="noopener">Linux hidraw documentation</a></li>
     <li><a href="https://docs.kernel.org/hid/hidintro.html" target="_blank" rel="noopener">Linux HID subsystem</a></li>
     <li><a href="https://v2.tauri.app/" target="_blank" rel="noopener">Tauri 2 documentation</a></li>
-    <li>Documentação local: <code>docs/01-hardware-usb.md</code>, <code>02-hid-report-descriptors.md</code>, <code>03-linux-input-hidraw.md</code>, <code>04-protocolo-vendor.md</code>, <code>06-probing-ao-vivo.md</code></li>
+    <li>Documentação local: <code>docs/01-hardware-usb.md</code>, <code>02-hid-report-descriptors.md</code>, <code>03-linux-input-hidraw.md</code>, <code>04-protocolo-vendor.md</code>, <code>05-arquitetura-rust-gui.md</code>, <code>06-probing-ao-vivo.md</code></li>
   </ul>
   <div class="modal-foot"><button class="close" id="infoClose">Fechar</button></div>
 </dialog>
@@ -283,7 +284,25 @@ const invoke = window.__TAURI__.core.invoke;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let info = null, devices = [], state = null, editProfile = 0, draft = null, saved = [], ledModes = [], activeLedMode = null, msg = null, busy = false, tab = "dpi", polling = false, lastDiscover = 0;
+let info = null, devices = [], state = null, editProfile = 0, draft = null, saved = [], ledModes = [], activeLedMode = null, msg = null, busy = false, tab = "dpi", polling = false, lastDiscover = 0, pendingFocus = null;
+
+// identificador estável do elemento focado (id ou primeiro atributo data-*)
+function focusSelector(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return "#" + el.id;
+  for (const a of el.attributes) {
+    if (a.name.startsWith("data-")) return `[${a.name}="${a.value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"]`;
+  }
+  return null;
+}
+function restoreView(v, scrollTop, focusSel) {
+  const panel = v.querySelector(".panel");
+  if (panel) panel.scrollTop = scrollTop;
+  if (!focusSel) return;
+  const el = v.querySelector(focusSel);
+  if (el && !el.disabled) el.focus({ preventScroll: true });
+  else if (el) pendingFocus = focusSel;
+}
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const modeInfo = (id) => (info?.modes || []).find(m => m.id === id) || { uses_color: true, uses_speed: true };
@@ -401,12 +420,23 @@ async function applyDraft() {
 async function activateProfile() {
   if (busy) return;
   busy = true; render();
+  let activated = false;
   try {
     state = await invoke("activate_profile", { profile: editProfile });
+    activated = true;
     state = await invoke("apply_stage_color");
     draft = clone(state.profiles[editProfile]);
     msg = { ok: true, text: `Mouse agora usa o perfil do mouse ${editProfile + 1}.` };
-  } catch (e) { msg = { ok: false, text: String(e) }; }
+  } catch (e) {
+    if (activated) {
+      // perfil foi ativado no firmware, mas a cor do estágio falhou: relê o estado real
+      try { state = await invoke("read_state"); } catch {}
+      if (state) draft = clone(state.profiles[editProfile]);
+      msg = { ok: false, text: `Perfil ${editProfile + 1} ativado no mouse, mas a cor do estágio não foi reaplicada: ${String(e)}` };
+    } else {
+      msg = { ok: false, text: String(e) };
+    }
+  }
   busy = false; render();
 }
 
@@ -421,9 +451,14 @@ function tabBody() {
 function render() {
   renderStatus();
   const v = $("#view");
+  const prevPanel = v.querySelector(".panel");
+  const scrollTop = prevPanel ? prevPanel.scrollTop : 0;
+  const focusSel = focusSelector(document.activeElement) || pendingFocus;
+  pendingFocus = null;
   if (!devices.length) {
     v.innerHTML = `<div class="panel center-card"><h2>Mouse não encontrado</h2>
       <p>Conecte o Redragon M721-Pro (04d9:fc5c) e clique em "Ler do mouse".</p></div>`;
+    restoreView(v, scrollTop, focusSel);
     return;
   }
   if (!state || !draft) {
@@ -433,23 +468,24 @@ function render() {
       ${perm ? `<p class="hint mono">sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</p>` : ""}
       <button class="primary" id="retry">Tentar novamente</button></div>`;
     $("#retry")?.addEventListener("click", async () => { await loadState(); render(); });
+    restoreView(v, scrollTop, focusSel);
     return;
   }
 
   const tabs = [["dpi","DPI"],["led","LEDs"],["polling","Polling"],["profiles","Presets"],["buttons","Botões"]]
-    .map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("");
+    .map(([k, l]) => `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${tab === k}" aria-controls="tabpanel" class="${tab === k ? "on" : ""}">${l}</button>`).join("");
   const profiles = state.profiles.map((_, i) =>
-    `<button data-prof="${i}" class="${i === editProfile ? "sel" : ""}" title="Perfil ${i + 1} do mouse (slot no hardware)">Perfil ${i + 1}${i === state.active_profile ? '<span class="adot"></span>' : ""}</button>`).join("");
+    `<button data-prof="${i}" class="${i === editProfile ? "sel" : ""}" aria-pressed="${i === editProfile}" title="Perfil ${i + 1} do mouse (slot no hardware)">Perfil ${i + 1}${i === state.active_profile ? '<span class="adot"></span>' : ""}</button>`).join("");
 
   v.innerHTML = `
-    <nav class="tabs">${tabs}</nav>
-    ${msg ? `<div class="msg ${msg.ok ? "ok" : "err"}">${esc(msg.text)}</div>` : ""}
+    <nav class="tabs" role="tablist" aria-label="Seções">${tabs}</nav>
+    ${msg ? `<div class="msg ${msg.ok ? "ok" : "err"}" role="status" aria-live="polite">${esc(msg.text)}</div>` : ""}
     <div class="layout">
       <aside class="visual">
         ${MOUSE_SVG}
         <div class="cap">Redragon M721-PRO<br>perfil no mouse: <strong style="color:var(--text)">${state.active_profile + 1}</strong></div>
       </aside>
-      <div class="panel">${tabBody()}</div>
+      <div class="panel" role="tabpanel" id="tabpanel" aria-labelledby="tab-${tab}">${tabBody()}</div>
     </div>
     <div class="profile-row">${profiles}</div>
     <div class="footer">
@@ -464,6 +500,7 @@ function render() {
   if (tab === "led") bindLed();
   if (tab === "polling") bindPolling();
   if (tab === "profiles") bindProfiles();
+  restoreView(v, scrollTop, focusSel);
 }
 
 function uiDpi() {
@@ -471,17 +508,17 @@ function uiDpi() {
   const stages = draft.dpi_stages.map((st, i) => {
     const idx = Math.max(0, values.indexOf(st.dpi));
     return `<div class="stage">
-      <label class="switch" title="Ativo"><input type="checkbox" data-dpi-en="${i}" ${st.enabled ? "checked" : ""}><span></span></label>
+      <label class="switch" title="Ativo"><input type="checkbox" data-dpi-en="${i}" aria-label="Estágio ${i + 1} ativo" ${st.enabled ? "checked" : ""}><span></span></label>
       <div class="stage-main">
         <div class="stage-top">
           <span class="stage-name">${i === 0
-            ? `<input type="color" class="stage-color" data-stage-color="0" value="${colorHexOf(stageColor(0))}" title="Cor personalizada do estágio 1">Estágio 1 · personalizado`
+            ? `<input type="color" class="stage-color" data-stage-color="0" aria-label="Cor personalizada do estágio 1" value="${colorHexOf(stageColor(0))}" title="Cor personalizada do estágio 1">Estágio 1 · personalizado`
             : `<span class="swatch" style="background:${colorHexOf(stageColor(i))}"></span>Estágio ${i + 1}`}</span>
-          <span class="dpi-edit"><input type="number" class="mono" data-dpi-num="${i}" min="100" max="32000" step="100" value="${st.dpi}"><span class="muted">DPI</span></span>
+          <span class="dpi-edit"><input type="number" class="mono" data-dpi-num="${i}" aria-label="DPI do estágio ${i + 1}" min="100" max="32000" step="100" value="${st.dpi}"><span class="muted">DPI</span></span>
         </div>
-        <input type="range" data-dpi-idx="${i}" min="0" max="${values.length - 1}" value="${idx}">
+        <input type="range" data-dpi-idx="${i}" aria-label="Ajustar DPI do estágio ${i + 1}" min="0" max="${values.length - 1}" value="${idx}">
       </div>
-      <button class="current-btn ${i === draft.active_stage ? "on" : ""}" data-dpi-active="${i}">Atual</button>
+      <button class="current-btn ${i === draft.active_stage ? "on" : ""}" data-dpi-active="${i}" aria-pressed="${i === draft.active_stage}" aria-label="Definir estágio ${i + 1} como atual">Atual</button>
     </div>`;
   }).join("");
 
@@ -501,42 +538,42 @@ function uiDpi() {
 function uiLed() {
   const m = modeInfo(draft.led.mode);
   const effects = info.modes.map(x =>
-    `<button class="effect ${x.id === draft.led.mode ? "on" : ""}" data-mode="${esc(x.id)}">${esc(x.label)}</button>`).join("");
+    `<button class="effect ${x.id === draft.led.mode ? "on" : ""}" data-mode="${esc(x.id)}" aria-pressed="${x.id === draft.led.mode}">${esc(x.label)}</button>`).join("");
   const colorHex = "#" + draft.led.color.map(b => b.toString(16).padStart(2, "0")).join("");
   const bright = [0, 1, 2, 3].map(b =>
-    `<button class="${b === draft.led.brightness ? "on" : ""}" data-bright="${b}">${b}</button>`).join("");
+    `<button class="${b === draft.led.brightness ? "on" : ""}" data-bright="${b}" aria-pressed="${b === draft.led.brightness}">${b}</button>`).join("");
   const custom = ledModes.map((x, i) => {
     const sel = i === activeLedMode;
     const hex = colorHexOf(sel ? draft.led.color : x.led.color);
-    return `<button class="effect ${sel ? "on" : ""}" data-ledmode="${i}" title="Modo personalizado"><span class="swatch" style="background:${hex}"></span>${esc(x.name)}</button>`;
+    return `<button class="effect ${sel ? "on" : ""}" data-ledmode="${i}" aria-pressed="${sel}" title="Modo personalizado"><span class="swatch" style="background:${hex}"></span>${esc(x.name)}</button>`;
   }).join("");
   return `<h2>LEDs</h2>
     <div class="effects">${effects}</div>
     <div class="field"><span class="name">Personalizado</span></div>
     ${custom ? `<div class="effects">${custom}</div>` : `<p class="empty" style="margin:0 0 12px">Nenhum modo personalizado ainda.</p>`}
     <div class="save-row" style="margin-bottom:16px">
-      <input type="text" id="ledModeName" placeholder="nome do modo (ex: roxo fixo)">
+      <input type="text" id="ledModeName" aria-label="Nome do modo personalizado" placeholder="nome do modo (ex: roxo fixo)">
       <button id="saveLedMode">Salvar modo atual</button>
     </div>
     <div class="field">
       <span class="name">Cor</span>
-      <input type="color" id="ledColor" value="${colorHex}" ${m.uses_color ? "" : "disabled"}>
+      <input type="color" id="ledColor" aria-label="Cor do LED" value="${colorHex}" ${m.uses_color ? "" : "disabled"}>
       <span class="mono muted" id="ledColorVal">${colorHex.toUpperCase()}</span>
     </div>
     <div class="field">
       <span class="name">Velocidade</span>
-      <input type="range" id="ledSpeed" min="0" max="8" value="${draft.led.speed}" ${m.uses_speed ? "" : "disabled"}>
+      <input type="range" id="ledSpeed" aria-label="Velocidade do LED" min="0" max="8" value="${draft.led.speed}" ${m.uses_speed ? "" : "disabled"}>
       <span class="val mono" id="ledSpeedVal">${draft.led.speed}</span>
     </div>
     <div class="field">
       <span class="name">Brilho</span>
-      <div class="seg">${bright}</div>
+      <div class="seg" role="group" aria-label="Brilho">${bright}</div>
     </div>`;
 }
 
 function uiPolling() {
   const rates = info.polling_rates.map(hz =>
-    `<button class="rate ${hz === draft.polling_hz ? "on" : ""}" data-rate="${hz}"><strong>${hz}</strong><span class="muted">Hz</span></button>`).join("");
+    `<button class="rate ${hz === draft.polling_hz ? "on" : ""}" data-rate="${hz}" aria-pressed="${hz === draft.polling_hz}"><strong>${hz}</strong><span class="muted">Hz</span></button>`).join("");
   return `<h2>Polling rate</h2><div class="rates">${rates}</div>`;
 }
 
@@ -546,7 +583,7 @@ function uiProfiles() {
     : `<p class="empty">Nenhum preset salvo ainda.</p>`;
   return `<h2>Presets salvos</h2>
     <div class="save-row">
-      <input type="text" id="saveName" placeholder="nome do preset (ex: fps, trabalho)">
+      <input type="text" id="saveName" aria-label="Nome do preset" placeholder="nome do preset (ex: fps, trabalho)">
       <button class="primary" id="saveBtn">Salvar preset</button>
     </div>
     ${list}
@@ -556,7 +593,7 @@ function uiProfiles() {
 function uiButtons() {
   const names = ["Left click", "Right click", "Middle button", "Forward", "Backward", "Fire", "DPI +", "DPI -", "LED mode"];
   return `<h2>Botões</h2>
-    <div class="btn-list">${names.map((n, i) => `<li><span class="num">${i + 1}</span>${n}</li>`).join("")}</div>
+    <ul class="btn-list">${names.map((n, i) => `<li><span class="num">${i + 1}</span>${n}</li>`).join("")}</ul>
     <p class="hint">Botões físicos do M721-PRO. O remapeamento ainda está em validação no firmware deste modelo e entra na próxima etapa.</p>`;
 }
 
