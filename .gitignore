@@ -4,3 +4,7 @@ src-tauri/gen/
 /site/
 __pycache__/
 *.pyc
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.zst
+packaging/arch/m721pro-v*.tar.gz
