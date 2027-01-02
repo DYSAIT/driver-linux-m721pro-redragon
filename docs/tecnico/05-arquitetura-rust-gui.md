@@ -31,8 +31,8 @@ scripts/
    release.sh                 bump SemVer, commit e tag anotada
 docs/
   index.md                   home do site (MkDocs)
-  usuario/                   guia do usuario (visao geral, instalacao, downloads,
-                             compatibilidade, troubleshooting, FAQ, roadmap)
+  usuario/                   guia do usuario (visao geral, instalacao e downloads,
+                             atualizacao do app, compatibilidade, troubleshooting, FAQ, roadmap)
   tecnico/                   hardware, HID, input, protocolo, arquitetura, probing
   interface/ds.md            design system e componentes reais da UI
   projeto/                   contribuindo, changelog, analise, site de docs
@@ -139,6 +139,9 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
   indica o slot no hardware) e ações **Ler do mouse · Usar perfil no mouse ·
   Aplicar**.
 - Modal de informações (`<dialog id="infoModal">`, aberto pelo botão `i`):
+  quando há release mais nova, o botão `i` ganha um ponto vermelho e o modal
+  exibe a faixa `#updateBanner` com **Atualizar e reiniciar** (instala o
+  tarball via `install_binary_update`) ou **Baixar** (abre a release).
   resumo compacto com specs, achados de hardware do mapeamento (ID USB,
   interfaces HID, protocolo, mapeamento), controle via `hidraw`/regra udev,
   limitação de remapeamento, referências externas clicáveis (abrem via

@@ -49,7 +49,8 @@ O app ativa `GTK_USE_PORTAL=1` na inicialização para usar
 ## "Atualizar e reiniciar" falhou
 
 O auto-update só funciona para instalação em binário único (`~/.local/bin`),
-em builds de dev ele é bloqueado. Causas comuns:
+em builds de dev ele é bloqueado. Requisitos e passo a passo em
+[Atualização](atualizacao-do-app.md). Causas comuns:
 
 - `curl`, `tar` ou `sha256sum` ausentes no PATH: instale `curl`/`tar`/`coreutils`.
 - O binário atual não tem permissão de escrita (instalado em `/usr/bin` por

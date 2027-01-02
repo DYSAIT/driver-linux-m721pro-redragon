@@ -1,9 +1,28 @@
-# Instalação
+# Instalação e downloads
 
 Todos os arquivos estão na página de
 [releases](https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/latest).
+Releases marcadas com sufixo `-alpha` são prévias; use sempre a última estável.
 Escolha o método conforme a distribuição — não precisa compilar Rust em nenhum
 deles.
+
+## Formatos disponíveis
+
+| Arquivo | Formato | Instalação | Regra udev | Atualização |
+|---|---|---|---|---|
+| `m721pro-<versao>-1-x86_64.pkg.tar.zst` | Pacote Arch | `sudo pacman -U ...` | inclusa | via `pacman` |
+| `m721pro_<versao>_amd64.deb` | DEB | `sudo apt install ./...` | inclusa | via `apt` |
+| `m721pro-<versao>-1.x86_64.rpm` | RPM | `sudo dnf install ./...` | inclusa | via `dnf` |
+| `m721pro_<versao>_amd64.AppImage` | AppImage | `chmod +x` e executar | manual | trocar o arquivo |
+| `m721pro-v<versao>-linux-x86_64.tar.gz` | Binário + `install.sh` | extrair e rodar `./install.sh` | instalada pelo script | pelo próprio app |
+
+O tarball tem atualização pelo próprio app; pacotes Arch/DEB/RPM atualizam
+pelo gerenciador de pacotes e o AppImage é substituído manualmente. Detalhes
+em [Atualização](atualizacao-do-app.md).
+
+Os arquivos `.deb`, `.rpm` e `.AppImage` são gerados pelo workflow
+`Linux bundles` quando a release é publicada; o tarball e o pacote Arch são
+anexados junto com a release.
 
 ## Arch Linux e derivados (pacote nativo)
 
@@ -57,7 +76,7 @@ AppImage **não instala a permissão de acesso ao mouse sozinho**: se ao abrir
 aparecer "Sem acesso ao mouse", baixe também o tarball e rode `./install.sh`
 uma vez, ou use o pacote da sua distro.
 
-## Binário manual / tarball (com auto-atualização)
+## Binário manual / tarball (com atualização pelo app)
 
 Arquivo: `m721pro-v<versao>-linux-x86_64.tar.gz`
 
@@ -77,7 +96,19 @@ O `install.sh` instala:
 Essa instalação verifica atualizações sozinha: o app consulta a última release,
 mostra um indicador no botão **i** e, dentro do modal, o botão **Atualizar e
 reiniciar** baixa o tarball novo, confere o sha256, substitui o binário e
-reinicia.
+reinicia. Passo a passo, requisitos e limites em
+[Atualização](atualizacao-do-app.md).
+
+## Integridade
+
+Cada release publica o `sha256` do tarball no
+[`PKGBUILD`](https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/develop/packaging/arch/PKGBUILD)
+e a atualização do app confere o sha256 informado pela API do GitHub antes de
+substituir o binário. Para os demais arquivos, confira com:
+
+```bash
+sha256sum <arquivo>
+```
 
 ## Avançado: compilar do código-fonte
 
@@ -96,6 +127,9 @@ Build release:
 cargo build --release --manifest-path src-tauri/Cargo.toml
 install -Dm755 src-tauri/target/release/m721pro ~/.local/bin/m721pro
 ```
+
+Para empacotar localmente, veja o
+[PKGBUILD](https://github.com/DYSAIT/driver-linux-m721pro-redragon/tree/develop/packaging/arch).
 
 ## Regra de permissão do mouse
 

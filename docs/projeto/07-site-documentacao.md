@@ -21,11 +21,11 @@ O workflow falha se houver link quebrado ou página fora da navegação.
 | `requirements-docs.txt` | Dependência fixada: `mkdocs==1.6.1` |
 | `hooks/llms.py` | Hook `on_post_build` que gera `llms.txt` e `llms-full.txt` no build |
 | `docs/index.md` | Home: hero, download, screenshot, recursos e cards de navegação |
-| `docs/usuario/` | Guia do usuário: overview, instalação, downloads, compatibilidade, troubleshooting, FAQ e roadmap |
+| `docs/usuario/` | Guia do usuário: overview, instalação e downloads, atualização do app, compatibilidade, troubleshooting, FAQ e roadmap |
 | `docs/tecnico/` | Documentação técnica: hardware USB, HID, Linux/hidraw, protocolo, arquitetura e probing |
 | `docs/interface/ds.md` | Design system: tokens, tipografia, layout, componentes reais da UI |
 | `docs/projeto/` | Contribuindo, changelog, análise técnica e esta página do site |
-| `docs/screenshots/` | Capturas das 5 telas e do modal de informações |
+| `docs/screenshots/` | Capturas das 5 telas e dos modais de informações e de atualização |
 | `docs/assets/logo.png` | Ícone exibido na barra lateral |
 | `docs/stylesheets/extra.css` | Tema claro/escuro, acento vermelho, código, tabelas, TOC e galeria de capturas |
 | `docs/javascripts/extra.js` | Alternância de tema persistida, copiar código, TOC ativa e modal de ampliação das capturas |
@@ -59,6 +59,6 @@ Gerar o site em `site/`:
 ## Manutenção
 
 1. Ao adicionar uma página em `docs/`, incluir no `nav` de `mkdocs.yml` para evitar aviso no modo `--strict`.
-2. Capturas usadas na visão geral ficam em `docs/screenshots/` com nomes `tela-*.png` e `modal-*.png`.
+2. Capturas ficam em `docs/screenshots/` com nomes `tela-*.png` e `modal-*.png`.
 3. Não usar caminhos locais de desenvolvimento na documentação do produto.
 4. Rodar `mkdocs build --strict` antes de encerrar alterações na documentação.

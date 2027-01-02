@@ -46,7 +46,7 @@ tela e gravados em qualquer perfil do mouse clicando em **Aplicar**.
 A instalação manual em `~/.local/bin` verifica a última release no GitHub e
 oferece **Atualizar e reiniciar** no modal de informações. Pacotes Arch/DEB/RPM
 atualizam pelo gerenciador de pacotes; o AppImage precisa ser substituído
-manualmente.
+manualmente. Veja [Atualização](atualizacao-do-app.md).
 
 ## Funciona em Wayland e X11?
 

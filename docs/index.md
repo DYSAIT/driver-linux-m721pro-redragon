@@ -65,8 +65,8 @@ tar -xzf m721pro-v<versao>-linux-x86_64.tar.gz
 cd m721pro-v<versao>-linux-x86_64 && ./install.sh
 ```
 
-Outros formatos (`.deb`, `.rpm`, `.AppImage`) e detalhes em
-[Instalação](usuario/instalacao.md) e [Downloads](usuario/downloads.md).
+Outros formatos (`.deb`, `.rpm`, `.AppImage`), downloads e detalhes em
+[Instalação e downloads](usuario/instalacao.md).
 
 ## Documentação
 
@@ -76,8 +76,8 @@ Outros formatos (`.deb`, `.rpm`, `.AppImage`) e detalhes em
 
 ## Usuário
 
-- [Instalação](usuario/instalacao.md) pacotes, binário, AppImage e compilação
-- [Downloads](usuario/downloads.md) releases e formatos disponíveis
+- [Instalação e downloads](usuario/instalacao.md) releases, pacotes, binário, AppImage e compilação
+- [Atualização](usuario/atualizacao-do-app.md) como o app avisa e instala novas releases
 - [Compatibilidade](usuario/compatibilidade.md) modelos, requisitos e limites
 - [Solução de problemas](usuario/troubleshooting.md) erros comuns e correções
 - [FAQ](usuario/faq.md) perguntas frequentes

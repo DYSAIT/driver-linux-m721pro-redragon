@@ -28,8 +28,8 @@ nav:
   - Início: index.md
   - Usuário:
       - Visão geral: usuario/overview.md
-      - Instalação: usuario/instalacao.md
-      - Downloads: usuario/downloads.md
+      - Instalação e downloads: usuario/instalacao.md
+      - Atualização: usuario/atualizacao-do-app.md
       - Compatibilidade: usuario/compatibilidade.md
       - Solução de problemas: usuario/troubleshooting.md
       - FAQ: usuario/faq.md

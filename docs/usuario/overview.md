@@ -16,7 +16,8 @@ ajustes de DPI, polling rate, iluminação RGB e presets salvos no computador.
 | **Perfis do mouse** | Lê e grava os 5 perfis onboard, ativa um perfil no mouse e mostra qual está em uso. |
 | **Botões** | Exibe o mapeamento físico dos 9 botões e a função atual de cada um (somente leitura). |
 | **Sincronização** | Reflete na tela alterações feitas pelo próprio mouse, como troca de perfil, DPI e efeito de LED. |
-| **Informações** | Modal com identificação USB, interfaces HID, protocolo, especificações e links de referência. |
+| **Informações** | Modal com identificação USB, interfaces HID, protocolo, especificações, links de referência e aviso de nova versão. |
+| **Atualização** | O binário manual (`~/.local/bin`) baixa, confere o sha256 e instala a nova release pelo modal **i**; veja [Atualização](atualizacao-do-app.md). |
 
 ### Cor por estágio de DPI
 
