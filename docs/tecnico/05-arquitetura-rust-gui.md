@@ -59,13 +59,23 @@ Comandos que tocam `/dev/hidraw*` ou o disco rodam em
 | `control_info()` | Modos de LED (id/label/uses_color/uses_speed), lista de DPI suportados, taxas de polling, número de perfis. |
 | `read_state()` | Lê estado real do mouse (perfil ativo, 5 perfis com DPI/polling/LED) — 1 sessão F5 com 12 leituras. |
 | `read_active()` | Leitura leve para polling: perfil ativo (`0x2C`), página do perfil (32 B) e LED do perfil (7 B) — 3 leituras HID; devolve `ActiveState { active_profile, active_stage, led }`. |
-| `apply_profile(profile, settings)` | Grava DPI + polling + LED do perfil, envia sequência de commit e devolve estado relido. Força a cor padrão do estágio no LED quando `active_stage >= 1`. |
+| `apply_profile(profile, settings)` | Valida (5 estágios, ao menos um ativo, estágio ativo ligado), grava DPI + polling + LED do perfil, envia sequência de commit e devolve estado relido. Valores desconhecidos reusam o código original (`DpiStage.raw`, `ProfileSettings.polling_raw`, `Led.raw`). Força a cor padrão do estágio no LED quando `active_stage >= 1`. |
 | `activate_profile(profile)` | Troca o perfil ativo no mouse (registro `0x2C`) + commit. |
 | `apply_stage_color()` | Regrava no LED do perfil ativo a cor do estágio de DPI ativo (personalizada no 1, padrão nos demais) + commit; devolve estado relido. |
 | `set_stage_color(stage, color)` | Salva a cor de estágio em `~/.config/m721pro/stage_colors.json` (atômico); aceita só `stage == 0`, senão erro. |
 | `list_profiles()` / `save_profile(name, s)` / `load_profile(name)` | Presets locais em `~/.config/m721pro/profiles/<nome>.json` (nome `[A-Za-z0-9_-]`). Gravação atômica: arquivo `.{nome}.json.tmp` + `rename`, para não corromper o JSON em queda no meio da escrita. |
 | `list_led_modes()` / `save_led_mode(name, led)` | Modos de LED personalizados em `~/.config/m721pro/led_modes.json` (nome vazio ou modo inválido gera erro; mesmo nome sobrescreve; gravação atômica). |
 | `open_url(url)` | Valida `http://`/`https://` e abre no navegador padrão via `xdg-open` (usado pelos links do modal de informações). |
+
+### Segurança local e da atualização
+
+- `install_binary_update` baixa o tarball em pasta temporária própria criada
+  com nome aleatório (`/dev/urandom`) e modo `0700`.
+- CSP restritiva no `tauri.conf.json`: `default-src 'self'`, `connect-src 'self'
+  ipc: http://ipc.localhost https://api.github.com`, `img-src 'self' data:`,
+  `style-src`/`script-src` com `'unsafe-inline'` (UI em arquivo único).
+- O `sha256` do tarball vem da API do GitHub, a mesma origem do download; os
+  artefatos não são assinados (ver Limitações).
 
 `protocol.rs` serializa sessões F5 no mesmo hidraw com `DEV_LOCK` (mutex), para
 polling da UI e "Aplicar" não se sobreporem.
@@ -115,7 +125,10 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
   4 Forward, 5 Backward, 6 Fire, 7 DPI +, 8 DPI -, 9 LED mode) e telemetria
   por aba: DPI atual / Modo LED atual / Taxa atual / Presets locais /
   Controles.
-- **DPI**: presets FPS (800) / Geral (1600) aplicam na hora; 5 estágios em
+- **DPI**: presets FPS (800) / Geral (1600) preenchem o rascunho (grava só
+  no "Aplicar"); desmarcar o estágio ativo pula para outro ativo (o backend
+  recusa estágio ativo desligado); estágios com DPI desconhecido mostram o
+  código lido e mantêm `raw` até o usuário escolher um valor; 5 estágios em
   linhas com switch, dot de cor (estágio 1 = color picker "Personalizado";
   2–5 fixos azul/verde/roxo/amarelo), slider + campo numérico sincronizados
   (valor fora da grade ajusta para o DPI suportado mais próximo), botão
@@ -124,11 +137,16 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
 - **LEDs**: grid 4×2 de efeitos com ícones; card "Personalizado" com chips de
   modos salvos (swatch + nome; selecionar aplica ao draft e edições no LED
   atualizam o modo selecionado) e salvar modo atual por nome; card de
-  controles com cor (desabilitada em efeitos sem cor), velocidade 0–8
-  (desabilitada sem velocidade) e brilho 0–3 segmentado. Escolher cor com o
+  controles com cor (desabilitada em efeitos sem cor e quando o estágio ativo
+  é 2–5, com nota explicando a cor fixa do firmware), velocidade 0–8
+  (desabilitada sem velocidade), brilho 0–3 segmentado e caixa **Sincronização**
+  (liga/desliga a regravação automática da cor do estágio; preferência em
+  `localStorage["m721SyncColor"]`). Modo de LED desconhecido mostra o código
+  lido e preserva `raw` ao aplicar. Escolher cor com o
   estágio 1 ativo no perfil ativo também salva a cor personalizada do estágio 1.
 - **Polling**: 4 cartões (125/250/500/1000 Hz) com latência (`Hz · N ms`) e
-  nota de rodapé.
+  nota de rodapé; taxa lida desconhecida mostra o código e preserva
+  `polling_raw` até escolher uma taxa.
 - **Presets**: salvar o perfil editado como preset com nome; lista com ícone,
   nome e caminho `~/.config/m721pro/profiles/<nome>.json`, ações **Atualizar**
   (sobrescreve com o perfil atual) e **Carregar**; nota de rodapé.
@@ -141,7 +159,8 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
 - Modal de informações (`<dialog id="infoModal">`, aberto pelo botão `i`):
   quando há release mais nova, o botão `i` ganha um ponto vermelho e o modal
   exibe a faixa `#updateBanner` com **Atualizar e reiniciar** (instala o
-  tarball via `install_binary_update`) ou **Baixar** (abre a release).
+  tarball via `install_binary_update`); sem tarball+sha256 na release o aviso
+  não aparece. A checagem roda ao abrir e ao abrir o modal.
   resumo compacto com specs, achados de hardware do mapeamento (ID USB,
   interfaces HID, protocolo, mapeamento), controle via `hidraw`/regra udev,
   limitação de remapeamento, referências externas clicáveis (abrem via
@@ -154,7 +173,8 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
   cada 5 s ou quando desconectado; `syncFromMouse()` usa `read_active()` (3
   leituras HID) e só chama `apply_stage_color()`/`read_state()` quando o
   perfil/estágio/LED ativo diverge do estado conhecido. Se o LED divergir da
-  cor esperada do estágio, reaplica a cor. Se o draft tem edições não aplicadas,
+  cor esperada do estágio e a sincronização estiver ligada
+  (`localStorage["m721SyncColor"]`), reaplica a cor. Se o draft tem edições não aplicadas,
   o draft é preservado e só os indicadores do dispositivo atualizam. Se o
   usuário estava vendo o perfil ativo e o mouse trocou de perfil, o editor
   segue o novo perfil ativo (quando não há draft sujo).
@@ -198,3 +218,5 @@ layout em duas colunas (max-width 1200px, altura flexível). Capturas em
    fixo no firmware.
 5. `open_url` depende de `xdg-open` no PATH (Linux desktop); URLs só
    `http`/`https`.
+6. Artefatos das releases não são assinados (GPG); a integridade depende do
+   `sha256` informado pela API do GitHub.

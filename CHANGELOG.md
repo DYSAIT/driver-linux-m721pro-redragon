@@ -5,6 +5,28 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- `install.sh` no tarball (binário em `~/.local/bin`, ícone, `.desktop` e
+  regra udev), como a documentação já prometia.
+- CI (`ci.yml`) rodando `cargo test` e `cargo clippy` em push e pull request.
+- Opção no LED para desligar a regravação automática da cor do estágio quando
+  o DPI muda no mouse.
+
+### Corrigido
+
+- Valores lidos desconhecidos (DPI, polling, modo de LED) preservam o código
+  original em vez de virarem 0/vazio e bloquearem o "Aplicar".
+- Estágio de DPI ativo não pode ficar desligado: desmarcar pula para outro
+  estágio ativo e o backend valida.
+- Seletor de cor desabilitado com explicação quando o estágio ativo é 2–5
+  (usam cor fixa do firmware).
+- Pasta temporária da atualização criada com nome aleatório e modo `0700`.
+- CSP restritiva no lugar de `csp: null`.
+- Presets FPS/Geral viram rascunho até clicar em "Aplicar".
+
 ## [0.2.11] - 2027-01-02
 
 ### Corrigido

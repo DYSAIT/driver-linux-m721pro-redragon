@@ -34,6 +34,13 @@ Instale as dependências do pacote da sua distro (veja
 - Se o perfil foi alterado pelo botão físico do mouse, o app restaura a cor do
   estágio ativo no LED ao reler o estado.
 
+## "Lido desconhecido" em DPI, polling ou modo de LED
+
+O mouse guarda códigos que não correspondem a um valor da tabela do
+aplicativo (DPI fora da grade, taxa/código de LED desconhecido). O app avisa
+na tela e mantém o código original ao aplicar outros ajustes; escolher um
+valor válido na interface substitui o código desconhecido.
+
 ## Cor do estágio / LED muda sozinha
 
 O firmware pisca a cor padrão ao trocar de estágio e depois restaura a cor

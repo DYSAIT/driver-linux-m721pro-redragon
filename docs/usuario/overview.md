@@ -9,7 +9,7 @@ ajustes de DPI, polling rate, iluminação RGB e presets salvos no computador.
 
 | Área | Recursos |
 |---|---|
-| **DPI** | 5 estágios por perfil, com slider e campo numérico sincronizados, faixa de 100 a 32.000 DPI e presets rápidos FPS (800) e Geral (1600). |
+| **DPI** | 5 estágios por perfil, com slider e campo numérico sincronizados, faixa de 100 a 32.000 DPI e presets rápidos FPS (800) e Geral (1600) — preenchem os campos e só gravam no **Aplicar**. |
 | **LEDs** | 8 efeitos de iluminação, cor personalizável, velocidade 0–8, brilho 0–3 e modos personalizados salvos no PC. |
 | **Polling Rate** | 125, 250, 500 e 1000 Hz, com indicação da latência correspondente (`Hz · ms`). |
 | **Presets** | Salva, atualiza e carrega combinações completas de DPI, polling e LEDs em `~/.config/m721pro/profiles/*.json`. |
@@ -25,6 +25,11 @@ Cada estágio de DPI tem uma cor indicadora: o estágio 1 é personalizável e o
 estágios 2–5 usam azul, verde, roxo e amarelo. O aplicativo restaura a cor do
 estágio ativo no LED do perfil, inclusive depois de trocas feitas pelo botão
 físico do mouse.
+
+Na aba **LEDs**, o seletor de cor fica desabilitado com um aviso quando o
+estágio ativo é 2–5, porque esses estágios usam a cor fixa do firmware. A
+opção **Sincronização** da aba permite desligar a regravação automática da cor
+do estágio quando o DPI muda pelo botão físico do mouse.
 
 ### Iluminação e presets
 

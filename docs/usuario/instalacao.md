@@ -91,7 +91,7 @@ O `install.sh` instala:
 - `~/.local/bin/m721pro`
 - ícone em `~/.local/share/icons/hicolor/128x128/apps/m721pro.png`
 - entrada de menu em `~/.local/share/applications/m721pro.desktop`
-- regra udev em `/etc/udev/rules.d/` (pede `sudo`)
+- regra udev em `/etc/udev/rules.d/` (pede `sudo` só para essa etapa)
 
 Essa instalação verifica atualizações sozinha: o app consulta a última release,
 mostra um indicador no botão **i** e, dentro do modal, o botão **Atualizar e

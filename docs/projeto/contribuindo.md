@@ -18,7 +18,10 @@ empacotamento e melhorias de UI.
 
    ```bash
    cargo test --manifest-path src-tauri/Cargo.toml
+   cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
    ```
+
+   O workflow `ci.yml` roda os dois em todo push e pull request.
 
 4. Para mudanças de UI, teste o app (`cargo tauri dev`) e, se possível, em
    tema escuro/claro e com teclado (foco visível).
