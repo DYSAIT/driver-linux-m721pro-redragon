@@ -12,6 +12,9 @@ hooks:
 exclude_docs: |
   mkp/
 
+not_in_nav: |
+  07-site-documentacao.md
+
 theme:
   name: readthedocs
   logo: assets/logo.png
@@ -35,7 +38,6 @@ nav:
   - Interface:
       - Design system: ds.md
   - Projeto:
-      - Site de documentação: 07-site-documentacao.md
       - GitHub: https://github.com/DYSAIT/driver-linux-m721pro-redragon
       - LICENSE (MIT): https://github.com/DYSAIT/driver-linux-m721pro-redragon/blob/master/LICENSE
 

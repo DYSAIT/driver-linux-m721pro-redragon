@@ -2,8 +2,8 @@
 
 ## 1. Regra udev (acesso sem root)
 
-`scripts/99-redragon-m721pro.rules` dá `MODE=0660` e `OWNER=dyegoalves` ao
-hidraw/input do `04d9:fc5c` (ajuste o usuário se necessário):
+`scripts/99-redragon-m721pro.rules` dá `MODE=0660` e `TAG+="uaccess"` ao
+hidraw/input do `04d9:fc5c` (acesso liberado ao usuário da sessão local):
 
 ```bash
 sudo cp scripts/99-redragon-m721pro.rules /etc/udev/rules.d/
@@ -38,7 +38,7 @@ install -Dm644 /dev/stdin ~/.local/share/applications/m721pro.desktop <<'EOF'
 Type=Application
 Name=Redragon M721-Pro
 Comment=Configurador Redragon M721-Pro
-Exec=/home/dyegoalves/projetos/driver-linux-m721pro-redragon/src-tauri/target/debug/m721pro
+Exec=/caminho/para/driver-linux-m721pro-redragon/src-tauri/target/debug/m721pro
 Icon=m721pro
 Terminal=false
 Categories=Utility;Settings;

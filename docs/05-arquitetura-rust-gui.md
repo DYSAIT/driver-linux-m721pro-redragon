@@ -27,7 +27,7 @@ ui/
   index.html                 GUI completa (HTML + CSS + JS inline, tema escuro)
   logo.png, mousetop.png     imagens da interface
 scripts/
-  99-redragon-m721pro.rules  udev: hidraw/input do 04d9:fc5c para OWNER dyegoalves
+  99-redragon-m721pro.rules  udev: hidraw/input do 04d9:fc5c via TAG uaccess
    release.sh                 bump SemVer, commit e tag anotada
 docs/
   index.md                   home do site (MkDocs)

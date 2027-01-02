@@ -63,4 +63,15 @@ Aplicativo Linux em Rust (Tauri 2) para configurar o mouse Redragon M721-Pro "Lo
 
 </div>
 
+## Aviso
+
+Projeto independente da comunidade, **sem vínculo oficial ou endosso da
+Redragon ou da Holtek**. "Redragon", "M721-Pro" e "Lonewolf2" são marcas de
+seus respectivos donos, citadas apenas para indicar compatibilidade.
+
+O software é fornecido **como está** (licença MIT), sem garantias. Ele grava
+configurações (DPI, LEDs, polling) na memória do mouse via comandos vendor;
+o uso é por conta e risco do usuário — uma gravação interrompida pode, em
+casos raros, deixar o dispositivo em estado inesperado.
+
 > Mapeamento realizado em 2026-12-31 no Linux 6.18.70-1-lts. Comunicação direta via HID vendor (`hidraw`).
