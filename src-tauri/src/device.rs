@@ -247,5 +247,8 @@ mod tests {
         }
         let conf = std::fs::read_to_string(root.join("src-tauri/tauri.conf.json")).unwrap();
         assert!(!conf.contains("99-redragon-m721pro.rules"));
+        let a = std::fs::read_to_string(root.join("scripts/70-redragon-m721pro.rules")).unwrap();
+        let b = std::fs::read_to_string(root.join("packaging/arch/70-redragon-m721pro.rules")).unwrap();
+        assert_eq!(a, b);
     }
 }

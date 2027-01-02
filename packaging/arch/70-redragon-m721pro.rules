@@ -1,0 +1,4 @@
+# Redragon M721-Pro (Holtek 04d9:fc5c)
+# Da acesso ao usuario da sessao local (TAG uaccess) ao hidraw do mouse.
+# Numero 70: o systemd processa a tag uaccess em 70-uaccess/73-seat-late.
+KERNEL=="hidraw*", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc5c", MODE="0660", TAG+="uaccess"
