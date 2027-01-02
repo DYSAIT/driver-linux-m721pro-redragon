@@ -183,6 +183,13 @@ fn install_binary_update_blocking(url: &str, sha256: &str) -> Result<(), String>
             .map_err(|e| e.to_string())?;
     }
     std::fs::rename(&new_path, &current).map_err(|e| format!("falha ao substituir o binário: {e}"))?;
+    if let (Some(icon), Ok(home)) = (bin.parent().map(|d| d.join("m721pro.png")).filter(|p| p.is_file()), std::env::var("HOME")) {
+        let dst = std::path::PathBuf::from(home).join(".local/share/icons/hicolor/128x128/apps/m721pro.png");
+        if let Some(parent) = dst.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::copy(&icon, &dst);
+    }
     let _ = std::fs::remove_dir_all(&dir);
     Ok(())
 }
