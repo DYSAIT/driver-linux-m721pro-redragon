@@ -97,6 +97,85 @@ async fn save_led_mode(name: String, led: Led) -> Result<Vec<LedMode>, String> {
 }
 
 #[tauri::command]
+async fn install_binary_update(app: tauri::AppHandle, url: String, sha256: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/DYSAIT/driver-linux-m721pro-redragon/releases/download/") {
+        return Err("url de atualização inválida".into());
+    }
+    if sha256.len() != 64 || !sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("sha256 inválido".into());
+    }
+    let res = blocking(move || install_binary_update_blocking(&url, &sha256)).await?;
+    if res.is_ok() {
+        app.restart();
+    }
+    res
+}
+
+fn install_binary_update_blocking(url: &str, sha256: &str) -> Result<(), String> {
+    use std::process::Command;
+    let current = std::env::current_exe().map_err(|e| e.to_string())?;
+    if current.components().any(|c| c.as_os_str() == "target") {
+        return Err("atualização automática indisponível para build de desenvolvimento".into());
+    }
+    let dir = std::env::temp_dir().join(format!("m721pro-update-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let tar = dir.join("update.tar.gz");
+    let out = Command::new("curl")
+        .args(["-fsSL", "--retry", "2", "-o"])
+        .arg(&tar)
+        .arg(url)
+        .output()
+        .map_err(|e| format!("curl: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("download falhou: {}", String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    let out = Command::new("sha256sum").arg(&tar).output().map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err("sha256sum falhou".into());
+    }
+    let got = String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if got != sha256.to_ascii_lowercase() {
+        return Err("checksum sha256 do download não confere".into());
+    }
+    let out = Command::new("tar")
+        .arg("-xzf")
+        .arg(&tar)
+        .arg("-C")
+        .arg(&dir)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err("falha ao extrair o pacote".into());
+    }
+    let bin = std::fs::read_dir(&dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::ok)
+        .map(|e| e.path().join("m721pro"))
+        .find(|p| p.is_file())
+        .ok_or("binário m721pro não encontrado no pacote")?;
+    let new_path = current.with_file_name(format!(
+        ".{}.new",
+        current.file_name().and_then(|n| n.to_str()).unwrap_or("m721pro")
+    ));
+    std::fs::copy(&bin, &new_path)
+        .map_err(|e| format!("sem permissão para atualizar {}: {e}", current.display()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&new_path, std::fs::Permissions::from_mode(0o755))
+            .map_err(|e| e.to_string())?;
+    }
+    std::fs::rename(&new_path, &current).map_err(|e| format!("falha ao substituir o binário: {e}"))?;
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
     if !url.starts_with("https://") && !url.starts_with("http://") {
         return Err("url inválida".into());
@@ -131,6 +210,7 @@ fn main() {
             set_stage_color,
             list_led_modes,
             save_led_mode,
+            install_binary_update,
             open_url
         ])
         .run(tauri::generate_context!())
